@@ -1,0 +1,148 @@
+name: geovox-ai
+
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: geovox-ollama
+
+    restart: unless-stopped
+
+    env_file:
+      - .env.docker
+
+    environment:
+      OLLAMA_HOST: 0.0.0.0:11434
+
+    volumes:
+      - ollama_models:/root/.ollama
+
+    networks:
+      - geovox-network
+
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  speech:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.speech
+
+    container_name: geovox-speech
+
+    restart: unless-stopped
+
+    env_file:
+      - .env.docker
+
+    volumes:
+      - ./models/whisper:/app/models/whisper
+
+    networks:
+      - geovox-network
+
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health', timeout=5)"
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 180s
+
+  semantic:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.semantic
+
+    container_name: geovox-semantic
+
+    restart: unless-stopped
+
+    env_file:
+      - .env.docker
+
+    depends_on:
+      ollama:
+        condition: service_healthy
+
+    networks:
+      - geovox-network
+
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8002/health', timeout=5)"
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+
+  gateway:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.gateway
+
+    container_name: geovox-gateway
+
+    restart: unless-stopped
+
+    env_file:
+      - .env.docker
+
+    environment:
+      SPEECH_SERVICE_URL: http://speech:8001
+      SEMANTIC_SERVICE_URL: http://semantic:8002
+      NO_PROXY: localhost,127.0.0.1,speech,semantic,ollama
+
+    ports:
+      - "127.0.0.1:8000:8000"
+
+    networks:
+      - geovox-network
+
+    depends_on:
+      speech:
+        condition: service_healthy
+      semantic:
+        condition: service_healthy
+
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+networks:
+  geovox-network:
+    driver: bridge
+
+volumes:
+  ollama_models:

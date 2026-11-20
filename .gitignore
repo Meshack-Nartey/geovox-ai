@@ -1,0 +1,23 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+
+# Local AI model weights
+models/whisper/
+*.gguf
+*.safetensors
+
+# Local runtime artifacts
+logs/
+*.log
+
+# Audio recordings
+data/audio/
+data/transcripts/
+
+# IDE
+.vscode/
+
+# Testing cache
+.pytest_cache/
