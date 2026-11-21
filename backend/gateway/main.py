@@ -21,6 +21,8 @@ from gateway.schemas import (
 )
 from services.speech.schemas import TranscriptionResponse
 from services.semantic.schemas import (
+    RepairRequest,
+    RepairResponse,
     IncidentRequest,
     IncidentResponse,
     SemanticResponse
@@ -306,6 +308,32 @@ async def transcribe(
 
     finally:
         await file.close()
+
+
+@app.post(
+    "/v1/repair",
+    response_model=RepairResponse
+)
+async def repair(request: RepairRequest):
+    """Transcript repair: fix misheard command words and place names (semantic service)."""
+
+    client = app.state.client
+
+    try:
+        response = await client.post(
+            f"{config.SEMANTIC_URL}/v1/repair",
+            json=request.model_dump()
+        )
+
+        response.raise_for_status()
+
+        return RepairResponse.model_validate(response.json())
+
+    except httpx.TimeoutException:
+        raise HTTPException(status_code=504, detail="Semantic service timed out")
+
+    except httpx.HTTPError:
+        raise HTTPException(status_code=502, detail="Semantic service request failed")
 
 
 @app.post(
