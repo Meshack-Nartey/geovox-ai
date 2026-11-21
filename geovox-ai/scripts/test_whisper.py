@@ -3,7 +3,8 @@ from pathlib import Path
 
 from faster_whisper import WhisperModel
 
-audio_path = Path("data/audio/test_english.wav")
+AI_ROOT = Path(__file__).resolve().parents[1]
+audio_path = AI_ROOT / "data/audio/test_english.wav"
 
 if not audio_path.exists():
     raise FileNotFoundError(audio_path)
@@ -16,7 +17,7 @@ model = WhisperModel(
     "small",
     device="cuda",
     compute_type="float16",
-    download_root="models/whisper"
+    download_root=str(AI_ROOT / "models/whisper")
 )
 
 load_time = time.perf_counter() - start

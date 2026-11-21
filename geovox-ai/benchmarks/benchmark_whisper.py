@@ -8,7 +8,8 @@ from faster_whisper import WhisperModel
 from jiwer import wer, cer
 
 
-AUDIO_PATH = "data/audio/test_english.wav"
+AI_ROOT = Path(__file__).resolve().parents[1]
+AUDIO_PATH = str(AI_ROOT / "data/audio/test_english.wav")
 
 REFERENCE = """
 Hello, this is the first test of the GeoVox
@@ -50,7 +51,7 @@ for model_name, precision in CONFIGURATIONS:
             model_name,
             device="cuda",
             compute_type=precision,
-            download_root="models/whisper"
+            download_root=str(AI_ROOT / "models/whisper")
         )
 
         initialization_time = time.perf_counter() - start

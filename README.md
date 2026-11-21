@@ -7,7 +7,8 @@ on a shared operational map. EDTH Paris 2026, Lysk challenge.
 
 | Part | What it is | Stack | Default port |
 |---|---|---|---|
-| `services/` + `docker/` | **AI services.** `speech`: Whisper transcription. `semantic`: Mistral extraction. `gateway`: `POST /v1/process-audio` chains the two. | Python, FastAPI, Docker, Ollama | 8000 (gateway) |
+| `geovox-ai/` | **Intelligence layer.** Speech transcription, semantic extraction, Python package, benchmarks, and model reports. | Python, FastAPI | — |
+| `backend/` | **Backend boundary.** API gateway, shared database schema, Docker deployment, service startup scripts, and OpenAPI specifications. `POST /v1/process-audio` chains the intelligence services. | Python, FastAPI, Docker, Ollama | 8000 (gateway) |
 | `geovox-hub-server/` | **Operator console + GeoVox Hub.** Control-room dashboard, plus the central server for the operation network: personnel registry, GPS tracking, voice → incidents and routed tasks, messaging. | Next.js 16, Node, WebSocket, SQLite, MapLibre | 3000 |
 | `geovox-responder/` | **Responder app.** Mobile web app for field personnel: talk button, routed tasks, messages to control, GPS sharing. | Next.js 16, MapLibre | 3001 |
 
@@ -19,15 +20,15 @@ directly (`@geovox/shared/*`).
                      │
                      ├── OpenStreetMap: Nominatim · OSRM · Overpass   (geocoding, routing, features)
                      ├── live data: ADS-B · AIS · CelesTrak · TeleGeography
-                     └── (next) services/gateway :8000 → Whisper + Mistral
+                     └── backend/gateway :8000 → geovox-ai (Whisper + Mistral)
 ```
 
 ## Run the AI services
 
-See `compose.yaml` and `.env.example`:
+See `backend/compose.yaml` and `.env.example`:
 
 ```bash
-docker compose up
+docker compose -f backend/compose.yaml up
 ```
 
 ## Run the web apps
@@ -125,8 +126,8 @@ providers in order and falls back automatically.
 
 | Step | 1st | 2nd | Offline fallback |
 |---|---|---|---|
-| Speech (`services/speech`) | Groq `whisper-large-v3-turbo` (`GROQ_API_KEY`) | — | local faster-whisper (`WHISPER_MODEL`) |
-| Language (`services/semantic`) | Groq `openai/gpt-oss-120b` (`GROQ_API_KEY`) | Mistral Large 4 on Hugging Face (`HF_TOKEN`, needs credits) | local Mistral 7B via Ollama |
+| Speech (`geovox-ai/services/speech`) | Groq `whisper-large-v3-turbo` (`GROQ_API_KEY`) | — | local faster-whisper (`WHISPER_MODEL`) |
+| Language (`geovox-ai/services/semantic`) | Groq `openai/gpt-oss-120b` (`GROQ_API_KEY`) | Mistral Large 4 on Hugging Face (`HF_TOKEN`, needs credits) | local Mistral 7B via Ollama |
 
 Notes:
 - **Groq has no Mistral model.** Mixtral was retired in 03/2025 and Mistral Saba in 07/2025.
@@ -163,4 +164,4 @@ Hugging Face details:
 
 The console and the responder sign-in pages both show live engine status.
 
-OpenAPI specs for all three services are in `docs/api/`.
+OpenAPI specs for all three services are in `backend/docs/api/`.

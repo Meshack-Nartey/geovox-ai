@@ -2,14 +2,15 @@
 
 set -eo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 
 cd "$ROOT"
 
 source .venv/bin/activate
-source scripts/setup_cuda.sh
+source backend/scripts/setup_cuda.sh
 
-mkdir -p logs
+LOG_DIR="$ROOT/backend/logs"
+mkdir -p "$LOG_DIR"
 
 PIDS=()
 
@@ -42,28 +43,28 @@ fi
 
 echo "Starting Speech Engine..."
 
-python -m uvicorn services.speech.main:app \
+PYTHONPATH="$ROOT/geovox-ai" python -m uvicorn services.speech.main:app \
     --host 127.0.0.1 \
     --port 8001 \
-    > logs/speech.log 2>&1 &
+    > "$LOG_DIR/speech.log" 2>&1 &
 
 PIDS+=("$!")
 
 echo "Starting Semantic Engine..."
 
-python -m uvicorn services.semantic.main:app \
+PYTHONPATH="$ROOT/geovox-ai" python -m uvicorn services.semantic.main:app \
     --host 127.0.0.1 \
     --port 8002 \
-    > logs/semantic.log 2>&1 &
+    > "$LOG_DIR/semantic.log" 2>&1 &
 
 PIDS+=("$!")
 
 echo "Starting AI Gateway..."
 
-python -m uvicorn services.gateway.main:app \
+PYTHONPATH="$ROOT:$ROOT/geovox-ai" python -m uvicorn backend.gateway.main:app \
     --host 127.0.0.1 \
     --port 8000 \
-    > logs/gateway.log 2>&1 &
+    > "$LOG_DIR/gateway.log" 2>&1 &
 
 PIDS+=("$!")
 
@@ -86,7 +87,7 @@ for i in $(seq 1 60); do
 done
 
 if [ "$READY" != "true" ]; then
-    echo "Startup failed. Inspect logs/."
+    echo "Startup failed. Inspect backend/logs/."
     exit 1
 fi
 

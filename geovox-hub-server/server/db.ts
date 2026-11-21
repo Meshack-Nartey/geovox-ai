@@ -7,6 +7,7 @@ import { createHash, randomBytes, randomInt, scryptSync, timingSafeEqual } from 
 import { mkdirSync, renameSync } from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import { REQUIRED_PERSONNEL_COLUMNS, SQLITE_SCHEMA } from "../../backend/database/schema";
 import type { ChatMessage, Mission, Person, Position, Role, Task, TrackPoint } from "../src/lib/hub-protocol";
 import type { GeoEvent } from "../src/lib/types";
 
@@ -17,7 +18,7 @@ function open(): DatabaseSync {
   const d = new DatabaseSync(DB_PATH);
   // Schema v2 (separate operator/field credentials). Move an older file aside instead of mutating it.
   const cols = d.prepare("PRAGMA table_info(personnel)").all() as { name: string }[];
-  if (cols.length && !cols.some((c) => c.name === "pin_hash")) {
+  if (cols.length && !REQUIRED_PERSONNEL_COLUMNS.every((column) => cols.some((c) => c.name === column))) {
     d.close();
     const aside = `${DB_PATH}.v1-${Date.now()}`;
     renameSync(DB_PATH, aside);
@@ -28,46 +29,7 @@ function open(): DatabaseSync {
 }
 
 export const db = open();
-db.exec(`
-  PRAGMA journal_mode = WAL;
-  CREATE TABLE IF NOT EXISTS personnel (
-    id TEXT PRIMARY KEY,
-    callsign TEXT NOT NULL UNIQUE COLLATE NOCASE,
-    name TEXT NOT NULL,
-    role TEXT NOT NULL,                  -- 'operator' | 'field'
-    unit TEXT,
-    username TEXT UNIQUE COLLATE NOCASE, -- operators only
-    password_hash TEXT,                  -- operators only (scrypt)
-    pin_hash TEXT,                       -- field responders only (scrypt)
-    is_admin INTEGER NOT NULL DEFAULT 0,
-    active INTEGER NOT NULL DEFAULT 1,
-    created_at TEXT NOT NULL,
-    created_by TEXT,
-    last_seen TEXT,
-    position TEXT
-  );
-  CREATE TABLE IF NOT EXISTS sessions (
-    token_hash TEXT PRIMARY KEY,
-    person_id TEXT NOT NULL,
-    app TEXT NOT NULL,                   -- 'operator' | 'field'
-    created_at INTEGER NOT NULL,
-    expires_at INTEGER NOT NULL
-  );
-  CREATE TABLE IF NOT EXISTS positions (
-    person_id TEXT NOT NULL,
-    lng REAL NOT NULL,
-    lat REAL NOT NULL,
-    accuracy REAL,
-    at INTEGER NOT NULL
-  );
-  CREATE INDEX IF NOT EXISTS positions_by_person ON positions(person_id, at);
-  CREATE TABLE IF NOT EXISTS events (id TEXT PRIMARY KEY, created_at TEXT NOT NULL, json TEXT NOT NULL);
-  CREATE TABLE IF NOT EXISTS tasks (id TEXT PRIMARY KEY, assignee_id TEXT NOT NULL, created_at TEXT NOT NULL, json TEXT NOT NULL);
-  CREATE TABLE IF NOT EXISTS missions (id TEXT PRIMARY KEY, created_at TEXT NOT NULL, json TEXT NOT NULL);
-  CREATE TABLE IF NOT EXISTS messages (
-    id TEXT PRIMARY KEY, at TEXT NOT NULL, from_id TEXT NOT NULL, to_id TEXT NOT NULL, json TEXT NOT NULL
-  );
-`);
+db.exec(SQLITE_SCHEMA);
 
 const uid = (prefix: string) => `${prefix}_${Date.now().toString(36)}${randomBytes(3).toString("hex")}`;
 

@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -16,7 +17,8 @@ class SpeechConfig:
         "WHISPER_COMPUTE_TYPE", "int8_float16"
     )
 
-    DOWNLOAD_ROOT = "models/whisper"
+    # Resolves to this layer's model cache locally and `/app/models/whisper` in containers.
+    DOWNLOAD_ROOT = str(Path(__file__).resolve().parents[2] / "models" / "whisper")
 
     BEAM_SIZE = 5
 

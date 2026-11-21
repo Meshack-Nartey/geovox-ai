@@ -8,7 +8,7 @@ services:
     restart: unless-stopped
 
     env_file:
-      - .env.docker
+      - ../.env.docker
 
     environment:
       OLLAMA_HOST: 0.0.0.0:11434
@@ -35,22 +35,22 @@ services:
 
   speech:
     build:
-      context: .
-      dockerfile: docker/Dockerfile.speech
+      context: ..
+      dockerfile: backend/docker/Dockerfile.speech
 
     container_name: geovox-speech
 
     restart: unless-stopped
 
     env_file:
-      - .env.docker
+      - ../.env.docker
 
     # Groq Whisper (cloud, primary when set): put GROQ_API_KEY in ./.env (git-ignored).
     environment:
       GROQ_API_KEY: ${GROQ_API_KEY:-}
 
     volumes:
-      - ./models/whisper:/app/models/whisper
+      - ../geovox-ai/models/whisper:/app/models/whisper
 
     networks:
       - geovox-network
@@ -76,15 +76,15 @@ services:
 
   semantic:
     build:
-      context: .
-      dockerfile: docker/Dockerfile.semantic
+      context: ..
+      dockerfile: backend/docker/Dockerfile.semantic
 
     container_name: geovox-semantic
 
     restart: unless-stopped
 
     env_file:
-      - .env.docker
+      - ../.env.docker
 
     # Cloud LLMs: put GROQ_API_KEY / HF_TOKEN in ./.env (git-ignored) or the shell — never in .env.docker.
     environment:
@@ -113,15 +113,15 @@ services:
 
   gateway:
     build:
-      context: .
-      dockerfile: docker/Dockerfile.gateway
+      context: ..
+      dockerfile: backend/docker/Dockerfile.gateway
 
     container_name: geovox-gateway
 
     restart: unless-stopped
 
     env_file:
-      - .env.docker
+      - ../.env.docker
 
     environment:
       SPEECH_SERVICE_URL: http://speech:8001

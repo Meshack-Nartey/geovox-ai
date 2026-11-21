@@ -4,17 +4,17 @@ __pycache__/
 *.pyc
 
 # Local AI model weights
-models/whisper/
+geovox-ai/models/whisper/
 *.gguf
 *.safetensors
 
 # Local runtime artifacts
-logs/
+backend/logs/
 *.log
 
 # Audio recordings
-data/audio/
-data/transcripts/
+geovox-ai/data/audio/
+geovox-ai/data/transcripts/
 
 # IDE
 .vscode/

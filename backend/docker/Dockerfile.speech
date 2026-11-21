@@ -18,12 +18,12 @@ RUN python3 -m venv /opt/venv
 
 ENV PATH="/opt/venv/bin:$PATH"
 
-COPY docker/requirements.speech.txt /tmp/requirements.txt
+COPY backend/docker/requirements.speech.txt /tmp/requirements.txt
 
 RUN pip install --no-cache-dir --upgrade pip \
     && pip install --no-cache-dir -r /tmp/requirements.txt
 
-COPY services/ /app/services/
+COPY geovox-ai/services/ /app/services/
 
 RUN mkdir -p /app/models/whisper
 
