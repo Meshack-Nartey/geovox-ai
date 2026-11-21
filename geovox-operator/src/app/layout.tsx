@@ -1,17 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Roboto, Roboto_Mono } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
-const sans = Roboto({
-  variable: "--font-roboto",
-  subsets: ["latin", "latin-ext"],
-  weight: ["400", "500", "700"],
-});
-
-const mono = Roboto_Mono({
-  variable: "--font-roboto-mono",
-  subsets: ["latin"],
-});
+const sans = Geist({ variable: "--font-geist", subsets: ["latin", "latin-ext"] });
+const mono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "GeoVox — Voice-to-Map Operations",
@@ -21,7 +13,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#0b3d91",
+  themeColor: "#060912",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

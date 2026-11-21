@@ -1,7 +1,8 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-roboto), system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --font-sans: var(--font-geist), system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 html {
@@ -11,7 +12,7 @@ html {
 body {
   background: #0b3d91;
   color: #202124;
-  font-family: var(--font-roboto), system-ui, sans-serif;
+  font-family: var(--font-geist), system-ui, sans-serif;
   overscroll-behavior: none;
 }
 button {
@@ -39,4 +40,24 @@ button {
 }
 .gv-rail-in {
   animation: gv-rail-in 180ms ease-out both;
+}
+
+/* ---------- Landing screens ---------- */
+@keyframes gv-ping {
+  0% { transform: scale(0.35); opacity: 0.65; }
+  100% { transform: scale(2.8); opacity: 0; }
+}
+@keyframes gv-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes gv-sweep {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.gv-rise { animation: gv-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.gv-ping { animation: gv-ping 3.2s cubic-bezier(0.2, 0.6, 0.3, 1) infinite; transform-origin: center; transform-box: fill-box; }
+.gv-sweep { animation: gv-sweep 14s linear infinite; transform-origin: center; transform-box: fill-box; }
+@media (prefers-reduced-motion: reduce) {
+  .gv-rise, .gv-ping, .gv-sweep { animation: none; }
 }
