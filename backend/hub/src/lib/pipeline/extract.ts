@@ -151,6 +151,8 @@ export interface PlaceCandidate {
   kind: "named" | "generic";
   query: string;
   roadLike: boolean;
+  /** query is the semantic service's corrected spelling of a misheard name ("Gare Lille-Flandres, Lille") */
+  normalized?: boolean;
 }
 
 // Category and environment keywords are never place names ("GPS", "Satellite", …).

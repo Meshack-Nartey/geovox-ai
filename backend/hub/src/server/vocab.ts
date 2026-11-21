@@ -103,16 +103,23 @@ export async function placeVocab(point: LngLat, waitMs = 1500): Promise<string[]
   return Promise.race([load(point), new Promise<string[]>((r) => setTimeout(() => r([]), waitMs))]);
 }
 
-/**
- * Short, natural Whisper prompt. Long keyword lists make Whisper hallucinate (it starts copying
- * the prompt's style/vocabulary into the transcript), so keep it to one plain sentence:
- * at most 5 callsigns (the speaker's own team), at most 8 place names, at most 200 characters.
- *   e.g. "Radio report. Units: BRAVO-4, ALPHA-2. Nearby: Gare de Lyon, Lille-Flandres."
- */
+export const WHISPER_PROMPT_MAX_CALLSIGNS = 5;
+export const WHISPER_PROMPT_MAX_PLACES = 8;
 export const WHISPER_PROMPT_MAX_CHARS = 200;
+
+/**
+ * Whisper prompt: a short spelling hint, callsigns first (they decide routing), then a few places.
+ *
+ * Whisper reads the prompt as text it has just heard. A long list of proper nouns makes it
+ * copy their style and invent names on short clips ("Route me to Lille Flandres" came back as
+ * "Routes-Mittsou, Gal-Lau-Flandre"), so the hint is one plain sentence: at most 5 callsigns
+ * (the speaker's own team), at most 8 place names, at most 200 characters, e.g.
+ *   "Radio report. Units: BRAVO-4, ALPHA-2. Nearby: Gare de Lyon, Lille-Flandres."
+ * Places far from the map are corrected later by the semantic service, not here.
+ */
 export function whisperPrompt(callsigns: string[], places: string[], maxChars = WHISPER_PROMPT_MAX_CHARS): string | undefined {
-  const units = [...new Set(callsigns.filter(Boolean))].slice(0, 5);
-  const nearby = [...new Set(places.filter(Boolean))].slice(0, 8);
+  const units = [...new Set(callsigns.filter(Boolean))].slice(0, WHISPER_PROMPT_MAX_CALLSIGNS);
+  const nearby = [...new Set(places.filter(Boolean))].slice(0, WHISPER_PROMPT_MAX_PLACES);
   if (!units.length && !nearby.length) return undefined;
   let s = "Radio report.";
   if (units.length) {
@@ -170,4 +177,3 @@ export function snapPlaceName(heard: string, known: string[]): string | null {
   }
   return best?.name ?? null;
 }
-

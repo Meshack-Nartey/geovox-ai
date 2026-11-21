@@ -160,7 +160,9 @@ async function resolveNamed(c: PlaceCandidate, view: AnalyzeInput["view"], lang:
   if (!pick) return null;
   const point: LngLat = [Number(pick.lon), Number(pick.lat)];
   const far = dist(point, view.center) > 40_000;
-  if (!bounded && far) return null;
+  // A far match is accepted only when the name clearly matches or the semantic service corrected it,
+  // so "route me to Lille-Flandres" works from Paris without matching random far-away homonyms.
+  if (!bounded && far && !c.normalized && !nameMatches(pick, c.query)) return null;
   return {
     cand: c,
     place: pick,
@@ -200,7 +202,8 @@ async function resolveGeneric(c: PlaceCandidate, anchor: LngLat, view: AnalyzeIn
 function snapToHints(places: PlaceCandidate[], hints?: string[]): PlaceCandidate[] {
   if (!hints?.length) return places;
   return places.map((p) => {
-    if (p.kind !== "named") return p;
+    // a spelling already corrected by the semantic service may be a place far from the map: keep it
+    if (p.kind !== "named" || p.normalized) return p;
     const snapped = snapPlaceName(p.query, hints);
     return snapped && snapped !== p.query ? { ...p, query: snapped } : p;
   });

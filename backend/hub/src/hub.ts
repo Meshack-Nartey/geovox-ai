@@ -294,7 +294,8 @@ async function handleVoice(reply: Reply, speaker: Person, app: db.App | null, m:
   if (m.audio) {
     progress({ stage: "transcribe", status: "running", detail: "Whisper (GeoVox AI speech)" });
     // Spelling hints: the speaker's own team callsigns + a few places around them (short: long prompts
-    // make Whisper hallucinate). GEOVOX_WHISPER_PROMPT=0 switches the prompt off entirely.
+    // make Whisper hallucinate). GEOVOX_WHISPER_PROMPT=0 sends no hint at all (also useful to rule the
+    // hint out when testing accuracy).
     const teamIds = missions.missionOf(speaker.id)?.member_ids ?? [speaker.id];
     const callsigns = [speaker.id, ...teamIds.filter((id) => id !== speaker.id)]
       .map((id) => all.find((p) => p.id === id)?.callsign)

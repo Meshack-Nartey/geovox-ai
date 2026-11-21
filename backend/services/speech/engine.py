@@ -6,6 +6,7 @@ import httpx
 from faster_whisper import WhisperModel
 
 from services.speech.config import config
+from services.speech.hallucination import clean_segments
 from services.speech.schemas import (
     TranscriptionResponse,
     TranscriptionSegment,
@@ -68,12 +69,13 @@ class GroqWhisper:
         lang = str(j.get("language") or language or "").lower()
         lang = _LANG_CODES.get(lang, lang[:2])
         duration = float(j.get("duration") or 0)
+        raw, text = clean_segments(j.get("segments") or [], str(j.get("text") or ""))
         segments = [
             TranscriptionSegment(start=float(sg.get("start", 0)), end=float(sg.get("end", 0)), text=str(sg.get("text", "")).strip())
-            for sg in (j.get("segments") or [])
+            for sg in raw
         ]
         return TranscriptionResponse(
-            text=str(j.get("text") or "").strip(),
+            text=text,
             language=lang,
             language_probability=1.0 if language else 0.0,
             audio_duration=duration,
