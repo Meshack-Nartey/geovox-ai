@@ -3,6 +3,7 @@
 import { Check, Copy, KeyRound, LoaderCircle, ShieldOff, ShieldCheck, UserPlus, X } from "lucide-react";
 import { useState } from "react";
 import { createFieldPerson, resetPin, setActive } from "@/lib/hub-client";
+import { hubUrl } from "@/lib/hub-url";
 import type { Person } from "@/lib/hub-protocol";
 import { useGeoVox } from "@/lib/store";
 
@@ -83,7 +84,7 @@ export function AddResponder() {
     setBusy(true);
     setError(null);
     try {
-      const r = await createFieldPerson("", token, { name: name.trim(), callsign: callsign.trim().toUpperCase(), unit: unit.trim() || undefined });
+      const r = await createFieldPerson(hubUrl(), token, { name: name.trim(), callsign: callsign.trim().toUpperCase(), unit: unit.trim() || undefined });
       setIssued(r);
       setOpen(false);
       setName("");
@@ -161,7 +162,7 @@ export function PersonAdminActions({ p }: { p: Person }) {
       <div className="flex flex-wrap gap-2 px-6">
         <button
           disabled={busy}
-          onClick={() => run(async () => setPin((await resetPin("", token, p.id)).pin))}
+          onClick={() => run(async () => setPin((await resetPin(hubUrl(), token, p.id)).pin))}
           className="flex h-8 items-center gap-1.5 rounded-full border border-[#dadce0] px-3 text-[12.5px] font-medium text-[#3c4043] hover:bg-[#f8f9fa]"
         >
           <KeyRound size={14} /> Reset PIN
@@ -169,7 +170,7 @@ export function PersonAdminActions({ p }: { p: Person }) {
         {p.active ? (
           <button
             disabled={busy}
-            onClick={() => run(async () => void (await setActive("", token, p.id, false)))}
+            onClick={() => run(async () => void (await setActive(hubUrl(), token, p.id, false)))}
             className="flex h-8 items-center gap-1.5 rounded-full border border-[#f5c6c2] px-3 text-[12.5px] font-medium text-[#c5221f] hover:bg-[#fce8e6]"
           >
             <ShieldOff size={14} /> Revoke access
@@ -177,7 +178,7 @@ export function PersonAdminActions({ p }: { p: Person }) {
         ) : (
           <button
             disabled={busy}
-            onClick={() => run(async () => void (await setActive("", token, p.id, true)))}
+            onClick={() => run(async () => void (await setActive(hubUrl(), token, p.id, true)))}
             className="flex h-8 items-center gap-1.5 rounded-full border border-[#dadce0] px-3 text-[12.5px] font-medium text-[#137333] hover:bg-[#e6f4ea]"
           >
             <ShieldCheck size={14} /> Restore access

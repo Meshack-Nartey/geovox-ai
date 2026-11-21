@@ -4,7 +4,7 @@ __pycache__/
 *.pyc
 
 # Local AI model weights
-geovox-ai/models/whisper/
+backend/models/
 *.gguf
 *.safetensors
 
@@ -12,9 +12,8 @@ geovox-ai/models/whisper/
 backend/logs/
 *.log
 
-# Audio recordings
-geovox-ai/data/audio/
-geovox-ai/data/transcripts/
+# Runtime data (SQLite database, API cache, recordings)
+backend/data/
 
 # IDE
 .vscode/

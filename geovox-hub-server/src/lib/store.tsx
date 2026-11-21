@@ -14,9 +14,8 @@ import {
 import { DEFAULT_CENTER, DEFAULT_ZOOM } from "./config";
 import { connectHub, loadSession, logout, saveSession, transcribeOnHub, uploadVoice, type HubStatus, type Session } from "./hub-client";
 
-/** The operator console is served by the hub itself, so the hub is same-origin. */
-const HUB = "";
 import type { ChatMessage, HubMsg, Mission, MissionArea, MissionDraft, MissionStatus, NodeMsg, Person, Task, TaskStatus, TrackPoint } from "./hub-protocol";
+import { hubUrl } from "./hub-url";
 import { PROFILES } from "./meta";
 import { domainOfEvent } from "@geovox/shared/domains";
 import { visiblePlaceNames } from "@geovox/shared/map-hints";
@@ -522,7 +521,7 @@ export function GeoVoxProvider({ children }: { children: ReactNode }) {
     const creds = stateRef.current.creds;
     if (!creds) return;
     const conn = connectHub({
-      hubUrl: HUB,
+      hubUrl: hubUrl(),
       token: creds.token,
       onStatus: (s) => dispatch({ type: "hub", s }),
       onMessage: (m) => {
@@ -658,7 +657,7 @@ export function GeoVoxProvider({ children }: { children: ReactNode }) {
       const creds = stateRef.current.creds;
       if (p.audio && creds) {
         // Audio goes to the hub → Whisper (GeoVox AI); live captions travel along as the fallback.
-        uploadVoice(HUB, creds.token, {
+        uploadVoice(hubUrl(), creds.token, {
           ref,
           audio: p.audio,
           transcript: p.transcript ?? "",
@@ -686,7 +685,7 @@ export function GeoVoxProvider({ children }: { children: ReactNode }) {
 
   const transcribe = useCallback(async (audio: Blob, language: string) => {
     const c = stateRef.current.creds;
-    return c ? transcribeOnHub(HUB, c.token, audio, language) : "";
+    return c ? transcribeOnHub(hubUrl(), c.token, audio, language) : "";
   }, []);
 
   const verify = useCallback((id: string, note?: string) => send({ t: "event.verify", id, note }), [send]);
@@ -724,7 +723,7 @@ export function GeoVoxProvider({ children }: { children: ReactNode }) {
   const setMissionStatus = useCallback((id: string, status: MissionStatus) => send({ t: "mission.status", id, status }), [send]);
   const signOut = useCallback(() => {
     const c = stateRef.current.creds;
-    if (c) logout(HUB, c.token);
+    if (c) logout(hubUrl(), c.token);
     saveSession("operator", null);
     dispatch({ type: "creds", creds: null });
   }, []);

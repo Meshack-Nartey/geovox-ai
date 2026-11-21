@@ -1,10 +1,13 @@
-// Runs both web deployments locally:
-//   geovox-hub-server  → Operator console + GeoVox Hub on :3000
-//   geovox-responder   → Responder (field) app on :3001
+// Runs the backend hub and both frontends locally:
+//   backend/hub        → hub (REST + WebSocket + data gateway)  :4100
+//   geovox-hub-server  → operator console                        :3000
+//   geovox-responder   → responder (field) app                   :3001
+// The Python AI services are started separately (backend/scripts/start_services.sh or docker compose).
 // Usage: node scripts/dev-web.mjs
 import { spawn } from "node:child_process";
 
 const apps = [
+  ["backend/hub", "\x1b[35m"],
   ["geovox-hub-server", "\x1b[34m"],
   ["geovox-responder", "\x1b[33m"],
 ];

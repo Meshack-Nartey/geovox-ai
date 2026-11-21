@@ -1,5 +1,6 @@
 "use client";
 
+import { apiUrl } from "@/lib/hub-url";
 import type { GeoJSONSource, Map as MLMap, MapMouseEvent } from "maplibre-gl";
 import { useEffect, useMemo, useState } from "react";
 import { circlePolygon } from "@/lib/geo";
@@ -238,7 +239,7 @@ export function PeopleLayer() {
       if (state.placingMe) return setMyPosition(point);
       if (!dispatchingFor) return;
       dispatch({ type: "dispatching", id: null });
-      const place = await fetch(`/api/osm/reverse?lat=${point[1]}&lon=${point[0]}`)
+      const place = await fetch(apiUrl(`/api/osm/reverse?lat=${point[1]}&lon=${point[0]}`))
         .then((r) => (r.ok ? r.json() : null))
         .catch(() => null);
       send({

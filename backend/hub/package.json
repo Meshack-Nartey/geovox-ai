@@ -1,0 +1,27 @@
+{
+  "name": "geovox-hub",
+  "version": "0.1.0",
+  "private": true,
+  "description": "GeoVox backend hub: auth, personnel, live tracking, missions, voice pipeline, data gateway (REST /hub/api, WebSocket /hub/ws, data /api)",
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=../../.env src/index.ts",
+    "start": "NODE_ENV=production tsx --env-file-if-exists=../../.env src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src",
+    "certs": "node scripts/certs.mjs"
+  },
+  "dependencies": {
+    "satellite.js": "6.0.2",
+    "tsx": "4.20.6",
+    "ws": "8.22.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9",
+    "@types/geojson": "^7946.0.16",
+    "@types/node": "24.19.2",
+    "@types/ws": "8.18.1",
+    "eslint": "^9",
+    "typescript": "^5",
+    "typescript-eslint": "^8"
+  }
+}

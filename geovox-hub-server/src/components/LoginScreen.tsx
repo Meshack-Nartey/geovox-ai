@@ -3,6 +3,7 @@
 import { AlertTriangle, ArrowRight, AudioLines, Eye, EyeOff, LoaderCircle, Lock, MapPinned, Radio, ShieldCheck, Smartphone, User } from "lucide-react";
 import { useEffect, useState } from "react";
 import { hubHealth, loginOperator, type HubHealth } from "@/lib/hub-client";
+import { hubUrl } from "@/lib/hub-url";
 import { useGeoVox } from "@/lib/store";
 import { LogoMark } from "./Logo";
 import { fieldAppUrl } from "./panel/PersonnelAdmin";
@@ -20,7 +21,7 @@ export function LoginScreen() {
 
   useEffect(() => {
     let alive = true;
-    const load = () => hubHealth("").then((h) => alive && setHealth(h));
+    const load = () => hubHealth(hubUrl()).then((h) => alive && setHealth(h));
     load();
     const id = setInterval(load, 15_000);
     return () => {
@@ -34,7 +35,7 @@ export function LoginScreen() {
     setBusy(true);
     setError(null);
     try {
-      const r = await loginOperator("", username.trim(), password);
+      const r = await loginOperator(hubUrl(), username.trim(), password);
       signIn({ token: r.token, person: r.person, app: "operator" });
     } catch (err) {
       setError((err as Error).message);

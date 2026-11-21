@@ -8,7 +8,7 @@
     "start": "next start -p 3001",
     "lint": "eslint",
     "postinstall": "node -e \"require('fs').mkdirSync('public/vendor',{recursive:true});require('fs').copyFileSync('node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs','public/vendor/maplibre-gl-worker.mjs')\"",
-    "dev:https": "next dev -p 3001 --experimental-https --experimental-https-key ../geovox-hub-server/certificates/geovox-key.pem --experimental-https-cert ../geovox-hub-server/certificates/geovox-cert.pem"
+    "dev:https": "next dev -p 3001 --experimental-https --experimental-https-key ../backend/hub/certificates/geovox-key.pem --experimental-https-cert ../backend/hub/certificates/geovox-cert.pem"
   },
   "dependencies": {
     "lucide-react": "^1.77.0",

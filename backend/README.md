@@ -1,22 +1,39 @@
 # GeoVox backend
 
-This directory owns the backend boundary around the AI intelligence layer:
+Everything server-side lives here: the hub, the AI services, the data, and the deployment files.
 
-- `gateway/` — FastAPI edge service used by the hub and responder clients.
-- `database/` — shared operational database schema, owned by the backend.
-- `docker/` — service images and pinned service requirements.
-- `compose.yaml` — local container stack (gateway, speech, semantic, Ollama).
-- `scripts/` — local service startup and CUDA setup.
-- `docs/api/` — OpenAPI specifications.
+```
+backend/
+  hub/        Node hub: REST /hub/api, WebSocket /hub/ws, data gateway /api  (port 4100)
+  gateway/    Python FastAPI AI gateway used by the hub                      (port 8000)
+  services/   speech (Whisper) and semantic (language model) services       (ports 8001, 8002)
+  database/   SQLite schema (single source of truth)
+  data/       runtime data: geovox.db, API cache  (git-ignored)
+  models/     local model weights, e.g. Whisper     (git-ignored)
+  docker/     service images and pinned requirements
+  docs/       OpenAPI specs (docs/api) and AI service notes
+  scripts/    service startup, CUDA setup, evaluation helpers
+  benchmarks/ reports/   model benchmarks and their output
+  compose.yaml           container stack: gateway, speech, semantic, Ollama
+  pyproject.toml         Python project (uv)
+```
 
-The speech and semantic implementations are deliberately kept in `../geovox-ai/`.
-This makes the intelligence layer independently testable while the backend remains
-the deployment and API integration boundary.
+The frontends (`../geovox-hub-server`, `../geovox-responder`) only talk to the hub over
+HTTP and WebSocket. `../shared` holds the API contract they share with the hub.
 
-Run from the repository root:
+## Run
 
 ```bash
-docker compose -f backend/compose.yaml up
-# or
-backend/scripts/start_services.sh
+# hub (Node 22.5+)
+cd hub && npm install && npm run dev
+
+# AI services (Python 3.12, from this folder)
+uv sync
+scripts/start_services.sh          # speech :8001, semantic :8002, gateway :8000
+# or, containerised:
+docker compose -f compose.yaml up
 ```
+
+Python modules are rooted here, so run them from `backend/`:
+`python -m uvicorn services.speech.main:app`, `services.semantic.main:app`, `gateway.main:app`.
+See the repository README for the model providers (Groq, Hugging Face, local Ollama).

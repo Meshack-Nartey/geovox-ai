@@ -1,5 +1,6 @@
 "use client";
 
+import { apiUrl } from "@/lib/hub-url";
 import { LoaderCircle, MapPin } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useGeoVox } from "@/lib/store";
@@ -27,7 +28,7 @@ export function usePlaceSearch(query: string) {
     const ctrl = new AbortController();
     const t = setTimeout(() => {
       setLoading(true);
-      fetch(`/api/osm/search?q=${encodeURIComponent(q)}&bbox=${bbox}`, { signal: ctrl.signal })
+      fetch(apiUrl(`/api/osm/search?q=${encodeURIComponent(q)}&bbox=${bbox}`), { signal: ctrl.signal })
         .then((r) => (r.ok ? r.json() : []))
         .then((h: PlaceHit[]) => setHits(Array.isArray(h) ? h : []))
         .catch(() => {})

@@ -1,5 +1,6 @@
 "use client";
 
+import { apiUrl } from "@/lib/hub-url";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -489,7 +490,7 @@ function AreaPicker({ ed, onFocus }: { ed: MissionEditor; onFocus: (b?: MissionA
       setLoading(true);
       setErr(null);
       try {
-        const r = await fetch(`/api/osm/area?q=${encodeURIComponent(text.trim())}`);
+        const r = await fetch(apiUrl(`/api/osm/area?q=${encodeURIComponent(text.trim())}`));
         const body = await r.json();
         if (n !== seq.current) return;
         if (!r.ok) throw new Error(body?.error ?? "Search failed");

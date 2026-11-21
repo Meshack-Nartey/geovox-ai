@@ -1,5 +1,6 @@
 "use client";
 
+import { apiUrl } from "@/lib/hub-url";
 import { ArrowLeft, Clock, Crosshair, ExternalLink, Mic } from "lucide-react";
 import { useEffect, useState } from "react";
 import { DOMAINS } from "@/lib/domains";
@@ -93,7 +94,7 @@ function SatellitePass({ norad, name }: { norad: string; name: string }) {
 
   useEffect(() => {
     let alive = true;
-    fetch("/api/space/satellites?groups=stations,resource,galileo")
+    fetch(apiUrl("/api/space/satellites?groups=stations,resource,galileo"))
       .then((r) => r.json())
       .then((j: { tles: Tle[] }) => {
         const sat = buildSats(j.tles).find((s) => String(s.tle.norad) === norad);

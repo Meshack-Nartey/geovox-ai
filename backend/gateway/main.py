@@ -14,8 +14,8 @@ from fastapi import (
     HTTPException
 )
 
-from backend.gateway.config import config
-from backend.gateway.schemas import (
+from gateway.config import config
+from gateway.schemas import (
     PipelineResponse,
     PipelinePerformance
 )

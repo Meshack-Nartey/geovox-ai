@@ -1,5 +1,6 @@
 "use client";
 
+import { apiUrl } from "@/lib/hub-url";
 import type { GeoJSONSource, Map as MLMap, MapGeoJSONFeature, MapMouseEvent } from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
 import { DOMAINS, KIND_COLORS, kindLabel } from "@/lib/domains";
@@ -421,7 +422,7 @@ export function DomainLayers() {
           continue;
         }
         status(d, { loading: true, note: "Querying OpenStreetMap (Overpass)…" });
-        getJSON<GeoJSON.FeatureCollection & { tooLarge?: boolean }>(`/api/layers/${d}?bbox=${bboxKey}`, ctrl.signal)
+        getJSON<GeoJSON.FeatureCollection & { tooLarge?: boolean }>(apiUrl(`/api/layers/${d}?bbox=${bboxKey}`), ctrl.signal)
           .then((fc) => {
             setData(map, src[d], fc);
             status(d, fc.tooLarge ? { note: "Area too large for Overpass — zoom in" } : { count: fc.features.length, note: `${fc.features.length} OSM features in view` });
@@ -445,7 +446,7 @@ export function DomainLayers() {
         setData(map, "gv-d-air-ac", EMPTY);
         return;
       }
-      getJSON<GeoJSON.FeatureCollection & { source: string }>(`/api/air/aircraft?bbox=${bboxKey}`, ctrl.signal)
+      getJSON<GeoJSON.FeatureCollection & { source: string }>(apiUrl(`/api/air/aircraft?bbox=${bboxKey}`), ctrl.signal)
         .then((fc) => {
           setData(map, "gv-d-air-ac", fc);
           dispatch({ type: "domainStatus", d: "air", s: { ...stRef.current.air, live: `${fc.features.length} aircraft live · ${fc.source}`, liveError: undefined } });
@@ -467,7 +468,7 @@ export function DomainLayers() {
     const ctrl = new AbortController();
     const load = () => {
       if (zoom < 4.5) return;
-      getJSON<GeoJSON.FeatureCollection & { source: string; coverage: number[] }>(`/api/maritime/vessels?bbox=${bboxKey}`, ctrl.signal)
+      getJSON<GeoJSON.FeatureCollection & { source: string; coverage: number[] }>(apiUrl(`/api/maritime/vessels?bbox=${bboxKey}`), ctrl.signal)
         .then((fc) => {
           setData(map, "gv-d-mar-ves", fc);
           const [w, s, e, n] = fc.coverage;
@@ -499,7 +500,7 @@ export function DomainLayers() {
   useEffect(() => {
     if (!map || !styleTick || !domains.cyber) return;
     const ctrl = new AbortController();
-    getJSON<{ cables: GeoJSON.FeatureCollection; landings: GeoJSON.FeatureCollection }>("/api/cyber/cables", ctrl.signal)
+    getJSON<{ cables: GeoJSON.FeatureCollection; landings: GeoJSON.FeatureCollection }>(apiUrl("/api/cyber/cables"), ctrl.signal)
       .then((r) => {
         setData(map, "gv-d-cyb-cables", r.cables);
         setData(map, "gv-d-cyb-landing", r.landings);
@@ -512,7 +513,7 @@ export function DomainLayers() {
   useEffect(() => {
     if (!map || !styleTick || !domains.forest || zoom < 5) return;
     const ctrl = new AbortController();
-    getJSON<GeoJSON.FeatureCollection & { configured: boolean }>(`/api/forest/fires?bbox=${bboxKey}`, ctrl.signal)
+    getJSON<GeoJSON.FeatureCollection & { configured: boolean }>(apiUrl(`/api/forest/fires?bbox=${bboxKey}`), ctrl.signal)
       .then((fc) => setData(map, "gv-d-for-fires", fc))
       .catch(() => {});
     return () => ctrl.abort();
@@ -523,7 +524,7 @@ export function DomainLayers() {
     if (!domains.space || satsRef.current.length) return;
     const ctrl = new AbortController();
     dispatch({ type: "domainStatus", d: "space", s: { loading: true, note: "Loading orbital elements…" } });
-    getJSON<{ tles: Tle[] }>("/api/space/satellites?groups=stations,resource,galileo", ctrl.signal)
+    getJSON<{ tles: Tle[] }>(apiUrl("/api/space/satellites?groups=stations,resource,galileo"), ctrl.signal)
       .then((r) => {
         satsRef.current = buildSats(r.tles).filter((s) => s.kind !== "station" || /ISS \(ZARYA\)|CSS \(TIANHE\)/.test(s.tle.name));
         setSatsLoaded(satsRef.current.length);
