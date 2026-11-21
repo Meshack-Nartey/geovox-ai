@@ -3,6 +3,8 @@ from fastapi import FastAPI, HTTPException
 from services.semantic.config import config
 from services.semantic.engine import semantic_engine
 from services.semantic.schemas import (
+    RepairRequest,
+    RepairResponse,
     IncidentRequest,
     IncidentResponse,
     SemanticRequest,
@@ -85,4 +87,32 @@ def incident(request: IncidentRequest):
         raise HTTPException(
             status_code=500,
             detail="Incident extraction failed"
+        )
+
+
+@app.post(
+    "/v1/repair",
+    response_model=RepairResponse
+)
+def repair(request: RepairRequest):
+    """
+    Fix speech-recognition errors in a transcript (misheard command words and
+    place names), keeping its meaning. Returns the original text when unsure.
+    """
+
+    try:
+        return semantic_engine.repair_transcript(
+            request.text,
+            request.language,
+            request.callsigns,
+            request.places
+        )
+
+    except Exception as error:
+
+        print(f"Transcript repair error: {error}")
+
+        raise HTTPException(
+            status_code=500,
+            detail="Transcript repair failed"
         )

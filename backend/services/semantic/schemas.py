@@ -144,3 +144,32 @@ class IncidentResponse(BaseModel):
     output_tokens: int
 
     tokens_per_second: float
+
+
+class RepairRequest(BaseModel):
+
+    text: str = Field(min_length=1, max_length=2000)
+
+    # ISO-639-1 / BCP-47 hint of the spoken language
+    language: str | None = Field(default=None, max_length=16)
+
+    # Registered unit callsigns ("BRAVO-4") the speaker may have said
+    callsigns: list[str] = Field(default_factory=list, max_length=300)
+
+    # Place names near the speaker or on their map
+    places: list[str] = Field(default_factory=list, max_length=200)
+
+
+class RepairResult(BaseModel):
+
+    # the transcript with speech-recognition errors fixed, meaning unchanged
+    corrected: str
+
+
+class RepairResponse(BaseModel):
+
+    original_text: str
+    text: str
+    changed: bool
+    model: str
+    inference_time: float

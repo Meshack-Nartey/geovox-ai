@@ -71,7 +71,7 @@ export function findCallsigns(text: string, personnel: Person[]): Mention[] {
 const COMMAND_RE = [
   // imperative verb … destination preposition (bare "a"/"get"/"report" excluded: too many false positives)
   /\b(go|proceed|head|move|navigate|drive|walk|respond|redirect|reroute|return|dispatch|send|deploy|route|rally|regroup|reposition)\b[^.?!]{0,60}?\b(to|towards?|into|à|au|aux|vers|zu|zum|zur|nach)\b/i,
-  /\b(navigate|directions|route me|take me|itin[ée]raire|allez|rendez[- ]vous|dirigez[- ]vous|rejoignez|fahren sie|gehen sie|begeben sie sich)\b/i,
+  /\b(navigate|directions|route me|take me|bring me|get me|guide me|itin[ée]raire|allez|rendez[- ]vous|dirigez[- ]vous|rejoignez|fahren sie|gehen sie|begeben sie sich)\b/i,
 ];
 
 export interface Command {

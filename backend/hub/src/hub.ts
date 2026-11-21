@@ -11,7 +11,7 @@ import type { IncomingMessage } from "node:http";
 import WebSocket from "ws";
 import { missionChannel, type ChatMessage, type HubMsg, type Mission, type NodeMsg, type Person, type Position, type Task, type TaskStatus } from "@geovox/shared/hub-protocol";
 import type { GeoEvent, LngLat, PipelineProgress } from "@geovox/shared/types";
-import { aiIncident, aiToExtraction, whisperTranscribe } from "@/server/ai";
+import { aiIncident, aiRepair, aiToExtraction, whisperTranscribe } from "@/server/ai";
 import { mistralEnabled, voxtralTranscribe } from "@/server/mistral";
 import { analyzeReport, geocodeDestination } from "@/server/pipeline";
 import { nominatimReverse, osrmRoute } from "@/server/osm";
@@ -308,6 +308,17 @@ async function handleVoice(reply: Reply, speaker: Person, app: db.App | null, m:
       transcript = w.text.slice(0, 2000);
       language = w.language || language;
       sttLabel = `${/whisper/i.test(w.model) ? w.model : `Whisper ${w.model}`} · ${w.language} · ${w.inference_time.toFixed(1)} s`;
+      // Whisper mishears accented speech and place names ("Brought me to Galleau, Flandre"): let the
+      // language model fix misheard command words and names. GEOVOX_TRANSCRIPT_REPAIR=0 turns this off.
+      if (process.env.GEOVOX_TRANSCRIPT_REPAIR !== "0") {
+        const allCallsigns = [...new Set([...callsigns, ...all.map((p) => p.callsign)])];
+        const fixed = await aiRepair(transcript, language, allCallsigns, placeHints);
+        if (fixed?.changed) {
+          console.log(`[hub] transcript repaired: "${transcript}" -> "${fixed.text}"`);
+          transcript = fixed.text.slice(0, 2000);
+          sttLabel += " · corrected";
+        }
+      }
     } else if (!transcript && mistralEnabled()) {
       transcript = ((await voxtralTranscribe(m.audio.blob, language).catch(() => "")) ?? "").slice(0, 2000);
       if (transcript) sttLabel = "Voxtral (Mistral API)";
