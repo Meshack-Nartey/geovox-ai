@@ -128,6 +128,36 @@ export async function aiIncident(text: string, language: string, callsigns: stri
   }
 }
 
+export interface AiRepair {
+  text: string;
+  changed: boolean;
+  model: string;
+}
+
+/**
+ * Fix speech-recognition errors in a transcript (misheard command words and place names).
+ * Best effort: returns null when the semantic service is down or too old to offer /v1/repair,
+ * and never marks the service down, so incident extraction is unaffected.
+ */
+export async function aiRepair(text: string, language: string, callsigns: string[], places: string[]): Promise<AiRepair | null> {
+  const s = await aiStatus();
+  if (!s.semantic) return null;
+  try {
+    const r = await fetch(`${BASE}/v1/repair`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text, language, callsigns: callsigns.slice(0, 50), places: places.slice(0, 40) }),
+      signal: AbortSignal.timeout(8_000),
+    });
+    if (!r.ok) throw new Error(`gateway ${r.status}`);
+    const j = (await r.json()) as AiRepair;
+    return typeof j.text === "string" && j.text.trim() ? j : null;
+  } catch (e) {
+    console.warn("[hub] transcript repair skipped:", (e as Error).message);
+    return null;
+  }
+}
+
 /** Map the semantic service's result onto the pipeline's extraction (places → exact spans). */
 export function aiToExtraction(ai: AiIncident, text: string): Partial<Extraction> & { translation?: string } {
   const lower = text.toLowerCase();

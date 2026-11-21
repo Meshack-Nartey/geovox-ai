@@ -115,6 +115,10 @@ gateway.
 - Places far from the map still work: the semantic service returns a corrected spelling for a
   misheard name ("Gal-Lau-Flandre" → "Gare Lille-Flandres, Lille"), which is geocoded without the
   40 km limit that applies to uncorrected names.
+- Transcript repair: after Whisper, the language model fixes misheard command words and place
+  names ("Brought me to Galleau, Flandre" → "Route me to Lille-Flandres") using the known callsigns
+  and nearby places (`POST /v1/repair`). Guardrails keep the original if the fix adds or drops too
+  much. The report shows "· corrected" when it was applied; `GEOVOX_TRANSCRIPT_REPAIR=0` turns it off.
 - Segments Whisper invents for silence or noise (low confidence, repetition loops, stock
   subtitle phrases) are dropped before the transcript is used (`services/speech/hallucination.py`).
 - Whisper auto-detects the language. Set `GEOVOX_WHISPER_FORCE_LANGUAGE=1` to force each
