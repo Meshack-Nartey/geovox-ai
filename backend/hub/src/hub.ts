@@ -296,7 +296,8 @@ async function handleVoice(reply: Reply, speaker: Person, app: db.App | null, m:
     // Spelling hints: the callsigns on the network (teammates first) + prominent places around the speaker.
     const team = missions.missionOf(speaker.id)?.member_ids ?? [];
     const callsigns = [...all].sort((a, b) => Number(team.includes(b.id)) - Number(team.includes(a.id))).map((p) => p.callsign);
-    const prompt = whisperPrompt(callsigns, placeHints);
+    // GEOVOX_WHISPER_PROMPT=0 sends no spelling hint at all (to rule the hint out when testing accuracy).
+    const prompt = process.env.GEOVOX_WHISPER_PROMPT === "0" ? undefined : whisperPrompt(callsigns, placeHints);
     // Let Whisper detect the spoken language (cross-border teams); force the device's setting only if configured.
     const hint = process.env.GEOVOX_WHISPER_FORCE_LANGUAGE === "1" ? language : undefined;
     const w = await whisperTranscribe(m.audio.blob, m.audio.filename, hint, prompt);

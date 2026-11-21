@@ -103,22 +103,35 @@ export async function placeVocab(point: LngLat, waitMs = 1500): Promise<string[]
   return Promise.race([load(point), new Promise<string[]>((r) => setTimeout(() => r([]), waitMs))]);
 }
 
+export const WHISPER_PROMPT_MAX_CALLSIGNS = 6;
+export const WHISPER_PROMPT_MAX_PLACES = 10;
+export const WHISPER_PROMPT_MAX_CHARS = 220;
+
 /**
- * Whisper prompt: unit callsigns first (they decide routing), then as many place names as fit.
- * Whisper reads at most ~224 tokens of prompt; the speech service caps it at 500 characters.
+ * Whisper prompt: a short spelling hint, callsigns first (they decide routing), then a few places.
+ *
+ * Whisper reads the prompt as text it has just heard. A long list of proper nouns makes it
+ * copy their style and invent names on short clips ("Route me to Lille Flandres" came back as
+ * "Routes-Mittsou, Gal-Lau-Flandre"), so the hint is kept short and reads like a sentence.
+ * Places far from the map are corrected later by the semantic service, not here.
  */
-export function whisperPrompt(callsigns: string[], places: string[], maxChars = 480): string | undefined {
-  let s = "Radio traffic.";
-  if (callsigns.length) s += ` Units: ${callsigns.join(", ")}.`;
-  s = s.slice(0, maxChars);
+export function whisperPrompt(
+  callsigns: string[],
+  places: string[],
+  maxChars = WHISPER_PROMPT_MAX_CHARS,
+): string | undefined {
+  const units = [...new Set(callsigns)].slice(0, WHISPER_PROMPT_MAX_CALLSIGNS);
+  let s = "Radio report.";
+  if (units.length) s += ` Units: ${units.join(", ")}.`;
+  if (s.length > maxChars) s = s.slice(0, maxChars);
   const fit: string[] = [];
-  for (const n of places) {
-    const next = ` Places: ${[...fit, n].join(", ")}.`;
+  for (const n of [...new Set(places)].slice(0, WHISPER_PROMPT_MAX_PLACES)) {
+    const next = ` Nearby: ${[...fit, n].join(", ")}.`;
     if (s.length + next.length > maxChars) break;
     fit.push(n);
   }
-  if (fit.length) s += ` Places: ${fit.join(", ")}.`;
-  return s === "Radio traffic." ? undefined : s;
+  if (fit.length) s += ` Nearby: ${fit.join(", ")}.`;
+  return s === "Radio report." ? undefined : s;
 }
 
 /* ------------------------------ fuzzy snapping ------------------------------ */

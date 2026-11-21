@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint src",
     "test:db": "node --test --experimental-test-module-mocks --import tsx src/db.test.ts",
+    "test:vocab": "node --test --import tsx src/vocab.test.ts",
     "certs": "node scripts/certs.mjs"
   },
   "dependencies": {
