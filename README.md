@@ -7,57 +7,58 @@ on a shared operational map. EDTH Paris 2026, Lysk challenge.
 
 | Part | What it is | Stack | Default port |
 |---|---|---|---|
-| `geovox-ai/` | **Intelligence layer.** Speech transcription, semantic extraction, Python package, benchmarks, and model reports. | Python, FastAPI | — |
-| `backend/` | **Backend boundary.** API gateway, shared database schema, Docker deployment, service startup scripts, and OpenAPI specifications. `POST /v1/process-audio` chains the intelligence services. | Python, FastAPI, Docker, Ollama | 8000 (gateway) |
-| `geovox-hub-server/` | **Operator console + GeoVox Hub.** Control-room dashboard, plus the central server for the operation network: personnel registry, GPS tracking, voice → incidents and routed tasks, messaging. | Next.js 16, Node, WebSocket, SQLite, MapLibre | 3000 |
-| `geovox-responder/` | **Responder app.** Mobile web app for field personnel: talk button, routed tasks, messages to control, GPS sharing. | Next.js 16, MapLibre | 3001 |
-
-`geovox-hub-server/shared/` defines the hub protocol and shared types. The responder imports it
-directly (`@geovox/shared/*`).
+| `backend/` | **Everything server-side.** The hub (`backend/hub`: auth, personnel registry, live tracking, missions, voice → incidents and routed tasks, messaging, data gateway, SQLite data), the AI services (speech, semantic, gateway) with Docker and OpenAPI specs, and the database schema. | Node + WebSocket + SQLite, Python + FastAPI, Docker, Ollama | 4100 (hub), 8000 (AI gateway) |
+| `geovox-operator/` | **Operator console.** Control-room frontend: reports, missions, team, comms, map layers. No server of its own; it talks to the hub. | Next.js 16, MapLibre | 3000 |
+| `geovox-responder/` | **Responder app.** Mobile web app for field personnel: talk button, routed tasks, mission briefing, messages, GPS sharing. | Next.js 16, MapLibre | 3001 |
+| `shared/` | **API contract.** Hub protocol, types and helpers shared by the backend and both frontends (`@geovox/shared/*`). | TypeScript | — |
 
 ```
- Operators ──► geovox-hub-server (console + hub, :3000) ◄── wss + REST ── geovox-responder (phones, :3001)
-                     │
-                     ├── OpenStreetMap: Nominatim · OSRM · Overpass   (geocoding, routing, features)
-                     ├── live data: ADS-B · AIS · CelesTrak · TeleGeography
-                     └── backend/gateway :8000 → geovox-ai (Whisper + Mistral)
+ Operators ──► geovox-operator (:3000) ──┐
+                                           ├── REST + WebSocket + /api ──► backend/hub (:4100)
+ Responders ─► geovox-responder  (:3001) ──┘                                   │
+                                                                               ├── SQLite (backend/data)
+                                                                               ├── OpenStreetMap: Nominatim · OSRM · Overpass
+                                                                               ├── live data: ADS-B · AIS · CelesTrak · TeleGeography
+                                                                               └── backend/gateway :8000 → speech + semantic (Whisper, LLM)
 ```
 
-## Run the AI services
+## Run
 
-See `backend/compose.yaml` and `.env.example`:
+Requires Node 22.5+ (the hub uses the built-in `node:sqlite`) and, for the AI services, Python 3.12.
 
 ```bash
-docker compose -f backend/compose.yaml up
-```
+# 1. AI services (speech :8001, semantic :8002, gateway :8000)
+docker compose -f backend/compose.yaml up        # or: cd backend && uv sync && scripts/start_services.sh
 
-## Run the web apps
-
-Requires Node 22.5+ (the hub uses the built-in `node:sqlite`).
-
-```bash
-npm --prefix geovox-hub-server install
+# 2. hub + both frontends
+npm --prefix backend/hub install
+npm --prefix geovox-operator install
 npm --prefix geovox-responder install
-node scripts/dev-web.mjs          # console + hub on :3000, responder app on :3001
+node scripts/dev-web.mjs        # hub :4100, operator console :3000, responder :3001
 ```
+
+Keys and settings go in a git-ignored `.env` at the repo root (see `.env.example`).
 
 1. **Operator console** (http://localhost:3000): sign in as `admin`. On first start the hub
-   prints a generated password once. Set `GEOVOX_ADMIN_PASSWORD` in
-   `geovox-hub-server/.env.local` to choose it instead.
+   prints a generated password once. Set `GEOVOX_ADMIN_PASSWORD` in `.env` to choose it instead.
 2. **Team → Add field responder:** registers a person and issues a personnel ID (GV-0002) and a
    one-time 6-digit PIN.
 3. **Responder app** (http://localhost:3001): the responder signs in with their callsign or ID
    plus the PIN.
 
+All runtime data (database, API cache) is in `backend/data/`, and local model weights in
+`backend/models/`; both are git-ignored.
+
 **Phones on the LAN** need HTTPS for the microphone and GPS:
 
 ```bash
-npm --prefix geovox-hub-server run certs    # self-signed cert for localhost + LAN IPs
-npm --prefix geovox-hub-server run dev      # https://<ip>:3000
-npm --prefix geovox-responder run dev:https # https://<ip>:3001
+npm --prefix backend/hub run certs          # self-signed cert for localhost + LAN IPs
+npm --prefix backend/hub run dev            # https://<ip>:4100
+npm --prefix geovox-operator run dev:https   # https://<ip>:3000
+npm --prefix geovox-responder run dev:https    # https://<ip>:3001
 ```
 
-On each phone, accept the certificate warning for both addresses.
+On each phone, accept the certificate warning for all three addresses.
 
 ### Voice
 
@@ -72,13 +73,15 @@ On each phone, accept the certificate warning for both addresses.
 
 ## Deploying
 
-| App | Build | Notes |
+| Part | Build | Notes |
 |---|---|---|
-| geovox-hub-server | `npm run build`, then `npm start` | Long-running Node host (WebSockets). Persist `data/`. Set `GEOVOX_ALLOWED_ORIGINS` to the responder app's URL, plus `GEOVOX_ADMIN_*` and `NEXT_PUBLIC_FIELD_URL`. |
+| backend/hub | `npm install`, then `npm start` | Long-running Node host (WebSockets). Persist `backend/data/`. Set `GEOVOX_ALLOWED_ORIGINS` to the two frontend URLs, plus `GEOVOX_ADMIN_*` and `GEOVOX_AI_URL`. |
+| backend AI services | `docker compose -f backend/compose.yaml up` | GPU recommended for local Whisper; Groq and Hugging Face are optional cloud providers. |
+| geovox-operator | `NEXT_PUBLIC_HUB_URL=https://<hub> NEXT_PUBLIC_FIELD_URL=https://<responder> npm run build`, then `npm start` | Any HTTPS host. |
 | geovox-responder | `NEXT_PUBLIC_HUB_URL=https://<hub> npm run build`, then `npm start` | Any HTTPS host. |
 
-Each app has an `.env.example` and its own README (`geovox-hub-server/README.md` covers the hub
-protocol, voice pipeline, map domains and data sources).
+`backend/hub/README.md` covers the hub protocol, REST endpoints, missions, map data sources and
+code map.
 
 ## How the AI services and the hub fit together
 
@@ -100,7 +103,7 @@ gateway.
   - **Place names from the speaker's own map:** each app reads the place names rendered on its map
     (stations, hospitals, rivers, landmarks, streets) and sends them with the audio
     (`shared/map-hints.ts`). This needs no extra network call.
-  - **OpenStreetMap landmarks** around the speaker (`src/server/vocab.ts`): fetched from Overpass,
+  - **OpenStreetMap landmarks** around the speaker (`backend/hub/src/server/vocab.ts`): fetched from Overpass,
     cached per ~5 km cell, and prefetched on position updates.
 - Misheard names are snapped to a visible place name before geocoding when they're at least 80 %
   similar ("Gare de Leon" → Gare de Lyon, "Øpital Sainte-Louis" → Hôpital Saint-Louis).
@@ -115,7 +118,7 @@ severity, spatial relation, place spans, command intent and assignee callsign, a
 constrained.
 - Every incident also gets its **operational environment**: land, maritime, air, space, cyber or
   forest. For example, GPS jamming is space, ransomware is cyber, and a fire in woodland is forest.
-  - The keyword fallback infers it too (`inferDomain` in `src/lib/pipeline/extract.ts`).
+  - The keyword fallback infers it too (`inferDomain` in `backend/hub/src/lib/pipeline/extract.ts`).
   - Older incidents derive it from their category.
   - Both apps show it on each incident, and the console's Reports feed can filter by it.
 - Guardrails drop any place that isn't in the text and any callsign that isn't registered.
@@ -126,8 +129,8 @@ providers in order and falls back automatically.
 
 | Step | 1st | 2nd | Offline fallback |
 |---|---|---|---|
-| Speech (`geovox-ai/services/speech`) | Groq `whisper-large-v3-turbo` (`GROQ_API_KEY`) | — | local faster-whisper (`WHISPER_MODEL`) |
-| Language (`geovox-ai/services/semantic`) | Groq `openai/gpt-oss-120b` (`GROQ_API_KEY`) | Mistral Large 4 on Hugging Face (`HF_TOKEN`, needs credits) | local Mistral 7B via Ollama |
+| Speech (`backend/services/speech`) | Groq `whisper-large-v3-turbo` (`GROQ_API_KEY`) | — | local faster-whisper (`WHISPER_MODEL`) |
+| Language (`backend/services/semantic`) | Groq `openai/gpt-oss-120b` (`GROQ_API_KEY`) | Mistral Large 4 on Hugging Face (`HF_TOKEN`, needs credits) | local Mistral 7B via Ollama |
 
 Notes:
 - **Groq has no Mistral model.** Mixtral was retired in 03/2025 and Mistral Saba in 07/2025.
@@ -153,7 +156,7 @@ Hugging Face details:
 - `GET /health` on the semantic service reports the active provider and the fallback. The hub
   shows the active model on each report's "Language intelligence" step.
 
-**Gateway.** The hub only talks to the gateway (`GEOVOX_AI_URL`, default
+**AI gateway** (`backend/gateway`). The hub only talks to it (`GEOVOX_AI_URL`, default
 `http://127.0.0.1:8000`, which is the port compose publishes).
 - New gateway routes: `/v1/status` (per-component health), `/v1/transcribe` and `/v1/incident`.
 - `/v1/process-audio` is unchanged.

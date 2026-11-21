@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
-    // repo root, so ../geovox-hub-server/shared can be compiled
+    // repo root, so ../shared (the API contract with the backend) can be compiled
     root: path.join(__dirname, ".."),
     rules: {
       "*.css": {

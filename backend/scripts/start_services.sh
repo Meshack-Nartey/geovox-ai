@@ -2,14 +2,15 @@
 
 set -eo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+# The Python services are rooted at backend/ (packages: services, gateway)
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 cd "$ROOT"
 
 source .venv/bin/activate
-source backend/scripts/setup_cuda.sh
+source scripts/setup_cuda.sh
 
-LOG_DIR="$ROOT/backend/logs"
+LOG_DIR="$ROOT/logs"
 mkdir -p "$LOG_DIR"
 
 PIDS=()
@@ -43,7 +44,7 @@ fi
 
 echo "Starting Speech Engine..."
 
-PYTHONPATH="$ROOT/geovox-ai" python -m uvicorn services.speech.main:app \
+python -m uvicorn services.speech.main:app \
     --host 127.0.0.1 \
     --port 8001 \
     > "$LOG_DIR/speech.log" 2>&1 &
@@ -52,7 +53,7 @@ PIDS+=("$!")
 
 echo "Starting Semantic Engine..."
 
-PYTHONPATH="$ROOT/geovox-ai" python -m uvicorn services.semantic.main:app \
+python -m uvicorn services.semantic.main:app \
     --host 127.0.0.1 \
     --port 8002 \
     > "$LOG_DIR/semantic.log" 2>&1 &
@@ -61,7 +62,7 @@ PIDS+=("$!")
 
 echo "Starting AI Gateway..."
 
-PYTHONPATH="$ROOT:$ROOT/geovox-ai" python -m uvicorn backend.gateway.main:app \
+python -m uvicorn gateway.main:app \
     --host 127.0.0.1 \
     --port 8000 \
     > "$LOG_DIR/gateway.log" 2>&1 &
