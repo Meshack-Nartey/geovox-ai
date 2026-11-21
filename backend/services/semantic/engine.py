@@ -66,6 +66,12 @@ places: every place mentioned, copied EXACTLY as written in the text.
   kind "generic" = an unnamed reference ("the central hospital", "the bridge").
   road = true for streets, roads, quays, bridges, motorways.
   Never include unit callsigns as places.
+  normalized: the transcript comes from speech recognition, which often
+    misspells place names phonetically ("Gal-Lau-Flandre", "Leo plant
+    station" for Lille-Flandres station; "Gare de Leon" for Gare de Lyon).
+    For a named place you recognise with confidence, give its correct
+    official name followed by the town, e.g. "Gare Lille-Flandres, Lille".
+    Use null when you are not confident or the text is already correct.
 
 assignee_callsign: for a command, the callsign of the unit being sent,
   chosen ONLY from the known callsigns list (spoken forms like "bravo four"
@@ -75,7 +81,8 @@ assignee_callsign: for a command, the callsign of the unit being sent,
 hedged: true when the speaker is unsure of the location.
 summary: one short factual sentence in English.
 translation_en: English translation when the text is not English, else null.
-Do not invent places, units or facts.
+Do not invent places, units or facts; "normalized" only corrects the
+spelling of a place that was actually spoken.
 """
 
 
@@ -364,6 +371,9 @@ class SemanticEngine:
             place for place in result.places
             if place.text.strip() and place.text.lower() in lowered
         ]
+        for place in result.places:
+            fixed = (place.normalized or "").strip()[:120]
+            place.normalized = fixed if fixed and place.kind == "named" and _norm(fixed) != _norm(place.text) else None
 
         if result.assignee_callsign:
             known = {_norm(c): c for c in callsigns}

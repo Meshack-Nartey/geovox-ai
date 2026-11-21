@@ -97,6 +97,10 @@ class IncidentPlace(BaseModel):
     # true for streets / roads / bridges / quays
     road: bool
 
+    # correct official spelling when speech recognition misheard a named place
+    # ("Gal-Lau-Flandre" → "Gare Lille-Flandres, Lille"); null when unsure or already correct
+    normalized: str | None = None
+
 
 class IncidentResult(BaseModel):
 

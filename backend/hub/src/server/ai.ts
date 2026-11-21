@@ -98,7 +98,7 @@ export interface AiIncident {
   domain?: Domain;
   severity: Severity;
   relation: Relation;
-  places: { text: string; kind: "named" | "generic"; road: boolean }[];
+  places: { text: string; kind: "named" | "generic"; road: boolean; normalized?: string | null }[];
   assignee_callsign: string | null;
   hedged: boolean;
   summary: string;
@@ -144,8 +144,9 @@ export function aiToExtraction(ai: AiIncident, text: string): Partial<Extraction
       start: idx,
       end: idx + p.text.length,
       kind: p.kind,
-      query: p.kind === "generic" ? p.text.replace(/^(the|a|an|le|la|les|der|die|das)\s+/i, "") : p.text,
+      query: p.kind === "generic" ? p.text.replace(/^(the|a|an|le|la|les|der|die|das)\s+/i, "") : p.normalized?.trim() || p.text,
       roadLike: p.road,
+      ...(p.kind === "named" && p.normalized?.trim() ? { normalized: true } : {}),
     });
   }
   const known = CATS.includes(ai.category as EventCategory);
