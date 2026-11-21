@@ -1,8 +1,8 @@
 # GeoVox backend hub (REST /hub/api, WebSocket /hub/ws, data gateway /api).
 # Build from the repo root, because the hub imports ../../shared and ../database:
 #   docker build -f backend/hub/Dockerfile -t geovox-hub .
-#   docker run -p 4100:4100 -e MONGODB_URI=... geovox-hub
-# Railway: set RAILWAY_DOCKERFILE_PATH=backend/hub/Dockerfile on the service.
+#   docker run -p 4100:4100 -v geovox-data:/data geovox-hub
+# Railway: see docs/RAILWAY.md (config: deploy/railway/hub.json, volume mounted at /data).
 FROM node:22-slim
 
 WORKDIR /app
@@ -17,9 +17,11 @@ COPY backend/hub ./backend/hub
 
 ENV NODE_ENV=production \
     PORT=4100 \
-    HTTPS=0
+    HTTPS=0 \
+    GEOVOX_DATA_DIR=/data
 WORKDIR /app/backend/hub
 EXPOSE 4100
 
-# The host (Railway) terminates TLS; without MONGODB_URI the hub falls back to SQLite in /app/backend/data.
+# The host (Railway) terminates TLS. Without MONGODB_URI the hub uses SQLite in /data: mount a persistent volume there.
+VOLUME /data
 CMD ["node", "--import", "tsx", "src/index.ts"]

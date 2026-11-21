@@ -13,7 +13,9 @@ from services.speech.schemas import TranscriptionResponse
 @asynccontextmanager
 async def lifespan(app: FastAPI):
 
-    speech_engine.load()
+    # Cloud (SPEECH_PROVIDER=groq, SPEECH_FALLBACK=0): no local model to download or load.
+    if speech_engine.local_enabled:
+        speech_engine.load()
 
     yield
 
