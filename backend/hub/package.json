@@ -8,9 +8,11 @@
     "start": "NODE_ENV=production tsx --env-file-if-exists=../../.env src/index.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src",
+    "test:db": "node --test --experimental-test-module-mocks --import tsx src/db.test.ts",
     "certs": "node scripts/certs.mjs"
   },
   "dependencies": {
+    "mongodb": "^7.9.1",
     "satellite.js": "6.0.2",
     "tsx": "4.20.6",
     "ws": "8.22.1"

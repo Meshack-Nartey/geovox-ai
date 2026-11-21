@@ -18,10 +18,9 @@ import path from "node:path";
 import { WebSocketServer } from "ws";
 import { HUB_WS_PATH } from "@geovox/shared/hub-protocol";
 import { handleGateway } from "./api/gateway";
-import { DATA_DIR } from "./db";
-import { attach } from "./hub";
+import { DATA_DIR } from "./data-dir";
+import { closeDb, initDb } from "./db";
 import { aiStatus } from "@/server/ai";
-import { ensureAdmin, handleRest, originAllowed } from "./rest";
 
 const port = Number(process.env.PORT || 4100);
 const certDir = path.resolve(__dirname, "../certificates");
@@ -31,7 +30,11 @@ const tls = process.env.HTTPS !== "0" && existsSync(keyFile) && existsSync(certF
 
 const server = tls ? createHttps({ key: readFileSync(keyFile), cert: readFileSync(certFile) }) : createHttp();
 
-function main() {
+async function main() {
+  // The database must be ready before the Hub modules load: missions.ts reads it at import time.
+  await initDb();
+  const { attach } = await import("./hub");
+  const { ensureAdmin, handleRest, originAllowed } = await import("./rest");
   ensureAdmin();
   aiStatus(true); // logs whether Whisper / the language model (GeoVox AI gateway) are reachable
 
@@ -96,9 +99,24 @@ function main() {
   });
 }
 
-try {
-  main();
-} catch (e) {
+// Flush pending MongoDB writes when the host stops the container (Railway, Docker: SIGTERM).
+// Bounded, so an unreachable database cannot keep the process alive until the host force-kills it.
+const SHUTDOWN_TIMEOUT_MS = 8000;
+for (const signal of ["SIGTERM", "SIGINT"] as const) {
+  process.once(signal, () => {
+    const timeout = new Promise<void>((resolve) =>
+      setTimeout(() => {
+        console.error(`[db] shutdown: pending writes not flushed after ${SHUTDOWN_TIMEOUT_MS / 1000} s, exiting anyway`);
+        resolve();
+      }, SHUTDOWN_TIMEOUT_MS).unref(),
+    );
+    Promise.race([closeDb(), timeout])
+      .catch((e) => console.error("[db] close failed:", (e as Error).message))
+      .finally(() => process.exit(0));
+  });
+}
+
+main().catch((e) => {
   console.error(e);
   process.exit(1);
-}
+});
