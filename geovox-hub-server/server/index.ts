@@ -14,9 +14,8 @@ import path from "node:path";
 import next from "next";
 import { WebSocketServer } from "ws";
 import { HUB_WS_PATH } from "../src/lib/hub-protocol";
-import { attach } from "./hub";
 import { aiStatus } from "../src/server/ai";
-import { ensureAdmin, handleRest, originAllowed } from "./rest";
+import { closeDb, initDb } from "./db";
 
 const dev = process.env.NODE_ENV !== "production";
 const port = Number(process.env.PORT || 3000);
@@ -28,6 +27,10 @@ const tls = process.env.HTTPS !== "0" && existsSync(keyFile) && existsSync(certF
 const server = tls ? createHttps({ key: readFileSync(keyFile), cert: readFileSync(certFile) }) : createHttp();
 
 async function main() {
+  // The database must be ready before the Hub modules load: missions.ts reads it at import time.
+  await initDb();
+  const { attach } = await import("./hub");
+  const { ensureAdmin, handleRest, originAllowed } = await import("./rest");
   ensureAdmin();
   aiStatus(true); // logs whether Whisper / Mistral (GeoVox AI gateway) are reachable
   const app = next({ dev, httpServer: server, port });
@@ -79,6 +82,15 @@ async function main() {
     for (const u of lan) console.log(`  ▸ Network: ${u}`);
     if (!tls) console.log("  ⚠ HTTP only: phones on the LAN need HTTPS for mic + GPS. Run `npm run certs` and restart.");
     console.log(`  ▸ Hub:     ${proto.replace("http", "ws")}://localhost:${port}${HUB_WS_PATH}\n`);
+  });
+}
+
+// Flush pending MongoDB writes when the host stops the container (Railway, Docker: SIGTERM).
+for (const signal of ["SIGTERM", "SIGINT"] as const) {
+  process.once(signal, () => {
+    closeDb()
+      .catch((e) => console.error("[db] close failed:", (e as Error).message))
+      .finally(() => process.exit(0));
   });
 }
 
