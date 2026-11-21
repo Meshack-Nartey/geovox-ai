@@ -176,4 +176,3 @@ export function snapPlaceName(heard: string, known: string[]): string | null {
   }
   return best?.name ?? null;
 }
-
