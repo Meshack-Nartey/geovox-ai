@@ -45,6 +45,10 @@ services:
     env_file:
       - .env.docker
 
+    # Groq Whisper (cloud, primary when set): put GROQ_API_KEY in ./.env (git-ignored).
+    environment:
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+
     volumes:
       - ./models/whisper:/app/models/whisper
 
@@ -81,6 +85,13 @@ services:
 
     env_file:
       - .env.docker
+
+    # Cloud LLMs: put GROQ_API_KEY / HF_TOKEN in ./.env (git-ignored) or the shell — never in .env.docker.
+    environment:
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-120b}
+      HF_TOKEN: ${HF_TOKEN:-}
+      HF_MODEL: ${HF_MODEL:-mistralai/Mistral-Large-4-1T-A52B}
 
     depends_on:
       ollama:
