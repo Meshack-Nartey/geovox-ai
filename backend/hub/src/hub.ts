@@ -285,6 +285,7 @@ async function handleVoice(reply: Reply, speaker: Person, app: db.App | null, m:
   /* ---- 1. intake + speech-to-text: Whisper › Voxtral (Mistral API) › browser captions ---- */
   progress({ stage: "upload", status: "done", detail: m.audio ? `${(m.duration_s ?? 0).toFixed(1)} s audio` : "text" });
   let transcript = m.transcript.trim().slice(0, 2000);
+  const captions = transcript; // the browser's live captions, kept as a second opinion for the repair step
   let language = m.language;
   let sttLabel = m.audio ? "browser captions" : "typed";
   // Known place names near the speaker: what their map shows + OSM landmarks (cached).
@@ -312,9 +313,9 @@ async function handleVoice(reply: Reply, speaker: Person, app: db.App | null, m:
       // language model fix misheard command words and names. GEOVOX_TRANSCRIPT_REPAIR=0 turns this off.
       if (process.env.GEOVOX_TRANSCRIPT_REPAIR !== "0") {
         const allCallsigns = [...new Set([...callsigns, ...all.map((p) => p.callsign)])];
-        const fixed = await aiRepair(transcript, language, allCallsigns, placeHints);
+        const fixed = await aiRepair(transcript, language, allCallsigns, placeHints, captions);
         if (fixed?.changed) {
-          console.log(`[hub] transcript repaired: "${transcript}" -> "${fixed.text}"`);
+          console.log(`[hub] transcript repaired: "${transcript}" (captions: "${captions}") -> "${fixed.text}"`);
           transcript = fixed.text.slice(0, 2000);
           sttLabel += " · corrected";
         }

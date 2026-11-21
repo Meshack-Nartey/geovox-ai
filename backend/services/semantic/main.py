@@ -105,7 +105,8 @@ def repair(request: RepairRequest):
             request.text,
             request.language,
             request.callsigns,
-            request.places
+            request.places,
+            request.alternative
         )
 
     except Exception as error:

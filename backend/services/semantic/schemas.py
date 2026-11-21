@@ -159,6 +159,9 @@ class RepairRequest(BaseModel):
     # Place names near the speaker or on their map
     places: list[str] = Field(default_factory=list, max_length=200)
 
+    # What a second, independent recogniser (the browser's live captions) heard, if any
+    alternative: str | None = Field(default=None, max_length=2000)
+
 
 class RepairResult(BaseModel):
 

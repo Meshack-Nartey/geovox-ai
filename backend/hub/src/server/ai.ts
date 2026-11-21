@@ -139,14 +139,21 @@ export interface AiRepair {
  * Best effort: returns null when the semantic service is down or too old to offer /v1/repair,
  * and never marks the service down, so incident extraction is unaffected.
  */
-export async function aiRepair(text: string, language: string, callsigns: string[], places: string[]): Promise<AiRepair | null> {
+export async function aiRepair(
+  text: string,
+  language: string,
+  callsigns: string[],
+  places: string[],
+  /** what the browser's own live captions heard: a second opinion that makes different mistakes */
+  alternative?: string,
+): Promise<AiRepair | null> {
   const s = await aiStatus();
   if (!s.semantic) return null;
   try {
     const r = await fetch(`${BASE}/v1/repair`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text, language, callsigns: callsigns.slice(0, 50), places: places.slice(0, 40) }),
+      body: JSON.stringify({ text, language, callsigns: callsigns.slice(0, 50), places: places.slice(0, 40), alternative: alternative?.slice(0, 2000) || null }),
       signal: AbortSignal.timeout(8_000),
     });
     if (!r.ok) throw new Error(`gateway ${r.status}`);
