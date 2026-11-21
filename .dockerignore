@@ -16,7 +16,6 @@ tests/
 
 .pytest_cache/
 .vscode/
-# Web apps (separate Node deployments; never part of the Python service images)
-geovox-operator/
-geovox-responder/
+# Web apps are built from the repo root (they import ../shared); build output stays out
+**/.next
 **/node_modules
