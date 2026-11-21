@@ -22,6 +22,6 @@ ENV NODE_ENV=production \
 WORKDIR /app/backend/hub
 EXPOSE 4100
 
-# The host (Railway) terminates TLS. Without MONGODB_URI the hub uses SQLite in /data: mount a persistent volume there.
-VOLUME /data
+# The host (Railway) terminates TLS. Without MONGODB_URI the hub uses SQLite in /data: mount a persistent volume there
+# (Railway: a service volume at /data; Docker: `-v geovox-data:/data`). No Docker VOLUME instruction: Railway rejects it.
 CMD ["node", "--import", "tsx", "src/index.ts"]
