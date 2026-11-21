@@ -104,6 +104,11 @@ Return the corrected transcript:
   towns anywhere);
 - keep the same language, meaning, order and length; never add places, units,
   facts or words that were not spoken;
+- when an "Other recogniser" line is given, it is the browser's own speech
+  recognition of the same audio: it makes different mistakes from Whisper
+  (e.g. Whisper "Take me to Gochang" vs browser "take me to Belgium"). Use it
+  to settle words Whisper got wrong; neither one is always right, so prefer
+  the reading that makes sense as a radio message and fits the places known;
 - when nothing is clearly wrong, return the text unchanged.
 """
 
@@ -418,6 +423,7 @@ class SemanticEngine:
         language: str | None = None,
         callsigns: list[str] | None = None,
         places: list[str] | None = None,
+        alternative: str | None = None,
     ) -> RepairResponse:
 
         callsigns = [c.strip() for c in (callsigns or []) if c.strip()][:50]
@@ -431,6 +437,9 @@ class SemanticEngine:
             f"Nearby places: {', '.join(places) or '(none)'}\n"
             f"Transcript: {text}"
         )
+        alternative = (alternative or "").strip()
+        if alternative and alternative.lower() != text.strip().lower():
+            user += f"\nOther recogniser: {alternative}"
 
         out, result = self._chat(REPAIR_PROMPT, user, RepairResult, config.INCIDENT_MAX_OUTPUT_TOKENS)
 
