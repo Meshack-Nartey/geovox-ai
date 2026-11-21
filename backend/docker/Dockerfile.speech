@@ -23,7 +23,7 @@ COPY backend/docker/requirements.speech.txt /tmp/requirements.txt
 RUN pip install --no-cache-dir --upgrade pip \
     && pip install --no-cache-dir -r /tmp/requirements.txt
 
-COPY geovox-ai/services/ /app/services/
+COPY backend/services/ /app/services/
 
 RUN mkdir -p /app/models/whisper
 

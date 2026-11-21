@@ -10,7 +10,7 @@ COPY backend/docker/requirements.semantic.txt /tmp/requirements.txt
 RUN pip install --no-cache-dir \
     -r /tmp/requirements.txt
 
-COPY geovox-ai/services/ /app/services/
+COPY backend/services/ /app/services/
 
 EXPOSE 8002
 

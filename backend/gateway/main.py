@@ -14,8 +14,8 @@ from fastapi import (
     HTTPException
 )
 
-from backend.gateway.config import config
-from backend.gateway.schemas import (
+from gateway.config import config
+from gateway.schemas import (
     PipelineResponse,
     PipelinePerformance
 )
@@ -229,7 +229,7 @@ async def process_audio(
 
 
 # ---------------------------------------------------------------------------
-# Component endpoints used by the GeoVox Hub (geovox-hub-server)
+# Component endpoints used by the GeoVox Hub (geovox-operator)
 # ---------------------------------------------------------------------------
 
 

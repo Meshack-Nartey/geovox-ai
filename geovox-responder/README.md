@@ -1,6 +1,6 @@
 # GeoVox Responder
 
-Mobile web app for field personnel. It connects to the GeoVox Hub (`../geovox-hub-server`).
+Mobile web app for field personnel. It connects to the GeoVox backend hub (`../backend/hub`).
 
 - **Sign in** with your callsign or personnel ID plus the PIN issued by an operator.
 - **Talk, four ways:**
@@ -27,11 +27,11 @@ Mobile web app for field personnel. It connects to the GeoVox Hub (`../geovox-hu
 
 ```bash
 npm install
-npm run dev            # http://localhost:3001 — expects the hub on the same host at :3000
-npm run dev:https      # https, using the hub's certificates (run `npm run certs` in ../geovox-hub-server)
+npm run dev            # http://localhost:3001 — expects the hub on the same host at :4100
+npm run dev:https      # https, using the hub's certificates (run `npm run certs` in ../backend/hub)
 ```
 
 Configuration (`.env.example`): `NEXT_PUBLIC_HUB_URL` is the hub's URL in production. In dev it
-defaults to the same host, port 3000.
+defaults to the same host, port 4100.
 
 The hub only accepts this app's origin if it's listed in `GEOVOX_ALLOWED_ORIGINS` on the hub.

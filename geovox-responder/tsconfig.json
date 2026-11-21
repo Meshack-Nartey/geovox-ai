@@ -27,7 +27,7 @@
         "./src/*"
       ],
       "@geovox/shared/*": [
-        "../geovox-hub-server/shared/*"
+        "../shared/*"
       ]
     }
   },
@@ -38,7 +38,7 @@
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
     "**/*.mts",
-    "../geovox-hub-server/shared/**/*.ts"
+    "../shared/**/*.ts"
   ],
   "exclude": [
     "node_modules"
