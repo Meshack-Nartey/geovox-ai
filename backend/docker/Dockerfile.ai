@@ -1,0 +1,29 @@
+# GeoVox AI for the cloud (Railway): speech + semantic + gateway in ONE CPU container.
+# Speech-to-text and the LLM run on Groq (set GROQ_API_KEY); no GPU, no Ollama, no local model download.
+# Build from the repo root:  docker build -f backend/docker/Dockerfile.ai -t geovox-ai .
+# Only the gateway is public to the other services: it listens on $PORT (default 8000).
+FROM python:3.12-slim
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    SPEECH_PROVIDER=groq \
+    SPEECH_FALLBACK=0 \
+    LLM_PROVIDER=auto \
+    LLM_FALLBACK=0 \
+    WHISPER_DEVICE=cpu \
+    WHISPER_COMPUTE_TYPE=int8 \
+    SPEECH_SERVICE_URL=http://127.0.0.1:8001 \
+    SEMANTIC_SERVICE_URL=http://127.0.0.1:8002
+
+WORKDIR /app
+
+COPY backend/docker/requirements.speech.txt backend/docker/requirements.semantic.txt backend/docker/requirements.gateway.txt /tmp/
+RUN pip install --no-cache-dir -r /tmp/requirements.speech.txt -r /tmp/requirements.semantic.txt -r /tmp/requirements.gateway.txt
+
+COPY backend/services/ /app/services/
+COPY backend/gateway/ /app/gateway/
+COPY backend/docker/start-ai.sh /app/start-ai.sh
+RUN chmod +x /app/start-ai.sh
+
+EXPOSE 8000
+CMD ["/app/start-ai.sh"]
