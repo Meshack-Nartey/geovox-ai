@@ -104,21 +104,28 @@ export async function placeVocab(point: LngLat, waitMs = 1500): Promise<string[]
 }
 
 /**
- * Whisper prompt: unit callsigns first (they decide routing), then as many place names as fit.
- * Whisper reads at most ~224 tokens of prompt; the speech service caps it at 500 characters.
+ * Short, natural Whisper prompt. Long keyword lists make Whisper hallucinate (it starts copying
+ * the prompt's style/vocabulary into the transcript), so keep it to one plain sentence:
+ * at most 5 callsigns (the speaker's own team), at most 8 place names, at most 200 characters.
+ *   e.g. "Radio report. Units: BRAVO-4, ALPHA-2. Nearby: Gare de Lyon, Lille-Flandres."
  */
-export function whisperPrompt(callsigns: string[], places: string[], maxChars = 480): string | undefined {
-  let s = "Radio traffic.";
-  if (callsigns.length) s += ` Units: ${callsigns.join(", ")}.`;
-  s = s.slice(0, maxChars);
+export const WHISPER_PROMPT_MAX_CHARS = 200;
+export function whisperPrompt(callsigns: string[], places: string[], maxChars = WHISPER_PROMPT_MAX_CHARS): string | undefined {
+  const units = [...new Set(callsigns.filter(Boolean))].slice(0, 5);
+  const nearby = [...new Set(places.filter(Boolean))].slice(0, 8);
+  if (!units.length && !nearby.length) return undefined;
+  let s = "Radio report.";
+  if (units.length) {
+    const u = ` Units: ${units.join(", ")}.`;
+    if (s.length + u.length <= maxChars) s += u;
+  }
   const fit: string[] = [];
-  for (const n of places) {
-    const next = ` Places: ${[...fit, n].join(", ")}.`;
-    if (s.length + next.length > maxChars) break;
+  for (const n of nearby) {
+    if (s.length + ` Nearby: ${[...fit, n].join(", ")}.`.length > maxChars) break;
     fit.push(n);
   }
-  if (fit.length) s += ` Places: ${fit.join(", ")}.`;
-  return s === "Radio traffic." ? undefined : s;
+  if (fit.length) s += ` Nearby: ${fit.join(", ")}.`;
+  return s === "Radio report." ? undefined : s;
 }
 
 /* ------------------------------ fuzzy snapping ------------------------------ */
