@@ -103,31 +103,32 @@ export async function placeVocab(point: LngLat, waitMs = 1500): Promise<string[]
   return Promise.race([load(point), new Promise<string[]>((r) => setTimeout(() => r([]), waitMs))]);
 }
 
-export const WHISPER_PROMPT_MAX_CALLSIGNS = 6;
-export const WHISPER_PROMPT_MAX_PLACES = 10;
-export const WHISPER_PROMPT_MAX_CHARS = 220;
+export const WHISPER_PROMPT_MAX_CALLSIGNS = 5;
+export const WHISPER_PROMPT_MAX_PLACES = 8;
+export const WHISPER_PROMPT_MAX_CHARS = 200;
 
 /**
  * Whisper prompt: a short spelling hint, callsigns first (they decide routing), then a few places.
  *
  * Whisper reads the prompt as text it has just heard. A long list of proper nouns makes it
  * copy their style and invent names on short clips ("Route me to Lille Flandres" came back as
- * "Routes-Mittsou, Gal-Lau-Flandre"), so the hint is kept short and reads like a sentence.
+ * "Routes-Mittsou, Gal-Lau-Flandre"), so the hint is one plain sentence: at most 5 callsigns
+ * (the speaker's own team), at most 8 place names, at most 200 characters, e.g.
+ *   "Radio report. Units: BRAVO-4, ALPHA-2. Nearby: Gare de Lyon, Lille-Flandres."
  * Places far from the map are corrected later by the semantic service, not here.
  */
-export function whisperPrompt(
-  callsigns: string[],
-  places: string[],
-  maxChars = WHISPER_PROMPT_MAX_CHARS,
-): string | undefined {
-  const units = [...new Set(callsigns)].slice(0, WHISPER_PROMPT_MAX_CALLSIGNS);
+export function whisperPrompt(callsigns: string[], places: string[], maxChars = WHISPER_PROMPT_MAX_CHARS): string | undefined {
+  const units = [...new Set(callsigns.filter(Boolean))].slice(0, WHISPER_PROMPT_MAX_CALLSIGNS);
+  const nearby = [...new Set(places.filter(Boolean))].slice(0, WHISPER_PROMPT_MAX_PLACES);
+  if (!units.length && !nearby.length) return undefined;
   let s = "Radio report.";
-  if (units.length) s += ` Units: ${units.join(", ")}.`;
-  if (s.length > maxChars) s = s.slice(0, maxChars);
+  if (units.length) {
+    const u = ` Units: ${units.join(", ")}.`;
+    if (s.length + u.length <= maxChars) s += u;
+  }
   const fit: string[] = [];
-  for (const n of [...new Set(places)].slice(0, WHISPER_PROMPT_MAX_PLACES)) {
-    const next = ` Nearby: ${[...fit, n].join(", ")}.`;
-    if (s.length + next.length > maxChars) break;
+  for (const n of nearby) {
+    if (s.length + ` Nearby: ${[...fit, n].join(", ")}.`.length > maxChars) break;
     fit.push(n);
   }
   if (fit.length) s += ` Nearby: ${fit.join(", ")}.`;

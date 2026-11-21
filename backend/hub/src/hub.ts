@@ -293,10 +293,13 @@ async function handleVoice(reply: Reply, speaker: Person, app: db.App | null, m:
   const placeHints = [...new Set([...(m.hints ?? []), ...nearby])];
   if (m.audio) {
     progress({ stage: "transcribe", status: "running", detail: "Whisper (GeoVox AI speech)" });
-    // Spelling hints: the callsigns on the network (teammates first) + prominent places around the speaker.
-    const team = missions.missionOf(speaker.id)?.member_ids ?? [];
-    const callsigns = [...all].sort((a, b) => Number(team.includes(b.id)) - Number(team.includes(a.id))).map((p) => p.callsign);
-    // GEOVOX_WHISPER_PROMPT=0 sends no spelling hint at all (to rule the hint out when testing accuracy).
+    // Spelling hints: the speaker's own team callsigns + a few places around them (short: long prompts
+    // make Whisper hallucinate). GEOVOX_WHISPER_PROMPT=0 sends no hint at all (also useful to rule the
+    // hint out when testing accuracy).
+    const teamIds = missions.missionOf(speaker.id)?.member_ids ?? [speaker.id];
+    const callsigns = [speaker.id, ...teamIds.filter((id) => id !== speaker.id)]
+      .map((id) => all.find((p) => p.id === id)?.callsign)
+      .filter((c): c is string => !!c);
     const prompt = process.env.GEOVOX_WHISPER_PROMPT === "0" ? undefined : whisperPrompt(callsigns, placeHints);
     // Let Whisper detect the spoken language (cross-border teams); force the device's setting only if configured.
     const hint = process.env.GEOVOX_WHISPER_FORCE_LANGUAGE === "1" ? language : undefined;
