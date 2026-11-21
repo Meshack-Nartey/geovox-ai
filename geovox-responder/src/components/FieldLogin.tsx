@@ -2,7 +2,7 @@
 
 import { AlertTriangle, ArrowRight, Eye, EyeOff, LoaderCircle, ShieldAlert } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { hubHealth, loginField, type HubHealth } from "@geovox/shared/hub-client";
+import { loginField } from "@geovox/shared/hub-client";
 import { hubUrl, useField } from "@/lib/field-store";
 import { LogoMark } from "./Logo";
 
@@ -21,20 +21,8 @@ export function FieldLogin() {
   const [showPin, setShowPin] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(state.notice);
-  const [health, setHealth] = useState<HubHealth | null | undefined>(undefined);
   const pinRef = useRef<HTMLInputElement>(null);
   const submitted = useRef("");
-
-  useEffect(() => {
-    let alive = true;
-    const load = () => hubHealth(hubUrl()).then((h) => alive && setHealth(h));
-    load();
-    const id = setInterval(load, 15_000);
-    return () => {
-      alive = false;
-      clearInterval(id);
-    };
-  }, []);
 
   const submit = async () => {
     if (busy || pin.length !== 6 || !login.trim()) return;
@@ -80,16 +68,15 @@ export function FieldLogin() {
               <div className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-white/45">Field responder</div>
             </div>
           </div>
-          <Status ok={health === undefined ? null : !!health} label={health === undefined ? "…" : health ? "Hub online" : "Hub offline"} />
         </header>
 
-        <div className="gv-rise mt-auto pt-12 [animation-delay:80ms]">
+        <div className="flex flex-1 flex-col justify-end pt-10 md:justify-center md:py-8">
+        <div className="gv-rise [animation-delay:80ms]">
           <h1 className="text-[40px] font-semibold leading-[1.03] tracking-[-0.035em]">
             Report.
             <br />
             <span className="bg-gradient-to-r from-[#ffc08f] via-[#ff8a3d] to-[#ff5d3d] bg-clip-text text-transparent">Get routed.</span>
           </h1>
-          <p className="mt-3 max-w-[330px] text-[15px] leading-6 text-white/50">Speak to the map. Your operations room answers with tasks and routes.</p>
         </div>
 
         <form
@@ -99,13 +86,14 @@ export function FieldLogin() {
             void submit();
           }}
         >
-          <div className="rounded-[26px] border border-white/10 bg-white/[0.035] p-5 backdrop-blur-xl">
+          <div className="px-1">
             <label className="block">
               <span className="mb-2 block text-[12px] font-medium uppercase tracking-[0.12em] text-white/45">Callsign or ID</span>
               <input
                 required
                 value={login}
-                onChange={(e) => setLogin(e.target.value.toUpperCase())}
+                onChange={(e) => setLogin(e.target.value.toUpperCase().replace(/[^A-Z0-9 -]/g, "").slice(0, 20))}
+                maxLength={20}
                 placeholder="BRAVO-4"
                 autoCapitalize="characters"
                 autoCorrect="off"
@@ -113,7 +101,7 @@ export function FieldLogin() {
                 autoComplete="username"
                 enterKeyHint="next"
                 onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), pinRef.current?.focus())}
-                className="h-14 w-full rounded-2xl border border-white/10 bg-white/[0.05] px-5 font-mono text-[19px] font-medium uppercase tracking-wide text-white outline-none transition placeholder:font-sans placeholder:normal-case placeholder:tracking-normal placeholder:text-white/25 focus:border-[#ff8a3d]/70 focus:bg-white/[0.08] focus:ring-4 focus:ring-[#ff8a3d]/15"
+                className="h-14 w-full border-0 border-b-2 border-white/20 bg-transparent px-1 font-mono text-[21px] font-medium uppercase tracking-wide text-white outline-none transition placeholder:font-sans placeholder:text-[19px] placeholder:normal-case placeholder:tracking-normal placeholder:text-white/25 focus:border-[#ff8a3d] focus:shadow-[0_10px_14px_-12px_rgba(255,138,61,0.9)]"
               />
             </label>
 
@@ -138,16 +126,20 @@ export function FieldLogin() {
                   maxLength={6}
                   className="absolute inset-0 z-10 h-full w-full cursor-text opacity-0"
                 />
-                <div className="grid grid-cols-6 gap-2" aria-hidden>
+                <div className="grid grid-cols-6 gap-3 px-1" aria-hidden>
                   {Array.from({ length: 6 }, (_, i) => {
                     const ch = pin[i];
                     const active = i === Math.min(pin.length, 5) && !busy;
                     return (
                       <div
                         key={i}
-                        className={`grid h-[58px] place-items-center rounded-2xl border font-mono text-[24px] font-medium transition ${
-                          ch ? "border-white/25 bg-white/[0.12] text-white" : "border-white/10 bg-white/[0.04] text-white/30"
-                        } ${active ? "border-[#ff8a3d] shadow-[0_0_0_4px_rgba(255,138,61,0.16)]" : ""}`}
+                        className={`grid h-[56px] place-items-center border-b-2 font-mono text-[28px] font-medium transition-all ${
+                          active
+                            ? "border-[#ff8a3d] text-white shadow-[0_10px_14px_-12px_rgba(255,138,61,0.9)]"
+                            : ch
+                              ? "border-white/70 text-white"
+                              : "border-white/20 text-white/30"
+                        }`}
                       >
                         {ch ? (showPin ? ch : "•") : active ? <span className="h-5 w-px animate-pulse bg-[#ff8a3d]" /> : ""}
                       </div>
@@ -174,8 +166,6 @@ export function FieldLogin() {
             </button>
           </div>
 
-          <p className="mt-4 text-center text-[12.5px] leading-5 text-white/40">Your ID and PIN come from the operations room. Lost your PIN? Ask an operator to reset it.</p>
-
           {insecure && (
             <div className="mt-4 flex items-start gap-2 rounded-2xl border border-amber-300/25 bg-amber-400/10 px-4 py-3 text-[13px] text-amber-100">
               <ShieldAlert size={17} className="mt-0.5 shrink-0 text-amber-300" />
@@ -185,25 +175,9 @@ export function FieldLogin() {
             </div>
           )}
         </form>
-
-        <div className="mt-7 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 font-mono text-[11px] text-white/40">
-          <Status ok={health ? !!health.ai.speech : null} label={health?.ai.speech ? "Speech ready" : "Speech offline"} />
-          <Status ok={health ? !!health.ai.semantic : null} label={health?.ai.semantic ? "Language ready" : "Language offline"} />
         </div>
       </div>
     </div>
-  );
-}
-
-function Status({ ok, label }: { ok: boolean | null; label: string }) {
-  return (
-    <span className="flex items-center gap-1.5 font-mono text-[11px] text-white/55">
-      <span className="relative grid h-1.5 w-1.5 place-items-center">
-        {ok && <span className="absolute h-1.5 w-1.5 animate-ping rounded-full bg-emerald-400/60" />}
-        <span className={`h-1.5 w-1.5 rounded-full ${ok === null ? "bg-white/30" : ok ? "bg-emerald-400" : "bg-amber-400"}`} />
-      </span>
-      {label}
-    </span>
   );
 }
 
