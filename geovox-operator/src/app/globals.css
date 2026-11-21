@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-roboto), system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
-  --font-mono: var(--font-roboto-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: var(--font-geist), system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 /* The ops console is a light, map-first UI; keep it light regardless of OS theme. */
@@ -13,7 +13,7 @@ html {
 body {
   background: #e5e3df;
   color: #202124;
-  font-family: var(--font-roboto), system-ui, sans-serif;
+  font-family: var(--font-geist), system-ui, sans-serif;
 }
 
 button {
@@ -25,7 +25,7 @@ button:disabled {
 
 /* ---------- MapLibre tweaks ---------- */
 .maplibregl-map {
-  font-family: var(--font-roboto), system-ui, sans-serif;
+  font-family: var(--font-geist), system-ui, sans-serif;
 }
 .gv-marker {
   cursor: pointer;
@@ -148,4 +148,24 @@ button:disabled {
   background: no-repeat center/contain
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 36'%3E%3Cpath d='M13 1C6.4 1 1 6.2 1 12.6 1 21.5 13 35 13 35s12-13.5 12-22.4C25 6.2 19.6 1 13 1z' fill='%230b3d91' stroke='%23fff' stroke-width='1.5'/%3E%3Ccircle cx='13' cy='12.5' r='4.5' fill='%23fff'/%3E%3C/svg%3E");
   filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
+}
+
+/* ---------- Landing screens ---------- */
+@keyframes gv-ping {
+  0% { transform: scale(0.35); opacity: 0.65; }
+  100% { transform: scale(2.8); opacity: 0; }
+}
+@keyframes gv-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes gv-sweep {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.gv-rise { animation: gv-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.gv-ping { animation: gv-ping 3.2s cubic-bezier(0.2, 0.6, 0.3, 1) infinite; transform-origin: center; transform-box: fill-box; }
+.gv-sweep { animation: gv-sweep 14s linear infinite; transform-origin: center; transform-box: fill-box; }
+@media (prefers-reduced-motion: reduce) {
+  .gv-rise, .gv-ping, .gv-sweep { animation: none; }
 }
