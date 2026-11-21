@@ -150,3 +150,16 @@ src/lib/pipeline/    keyword extraction fallback and environment inference
 - Field devices can't perform operator actions.
 - Before a real deployment, add operator SSO (OIDC is in the PRD stack) and serve everything over
   HTTPS with real certificates.
+
+## Docker / Railway
+
+`Dockerfile` builds the hub from the **repo root** (it needs `shared/` and `backend/database/`):
+
+```bash
+docker build -f backend/hub/Dockerfile -t geovox-hub .
+docker run -p 4100:4100 -e MONGODB_URI=... -e GEOVOX_ADMIN_PASSWORD=... geovox-hub
+```
+
+On Railway, keep the service's root directory at the repo root and set the variable
+`RAILWAY_DOCKERFILE_PATH=backend/hub/Dockerfile`. Railway provides `PORT` and HTTPS.
+
