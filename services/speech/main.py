@@ -2,7 +2,7 @@ import tempfile
 from pathlib import Path
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, File, UploadFile, HTTPException
+from fastapi import FastAPI, File, Form, UploadFile, HTTPException
 from starlette.concurrency import run_in_threadpool
 
 from services.speech.config import config
@@ -41,28 +41,35 @@ def root():
 @app.get("/health")
 def health():
 
-    if speech_engine.model is None:
+    status = speech_engine.status()
+
+    if status is None:
         raise HTTPException(
             status_code=503,
             detail="Model not ready"
         )
 
-    return {
-        "status": "healthy",
-        "model": config.MODEL_NAME,
-        "device": config.DEVICE,
-        "compute_type": config.COMPUTE_TYPE,
-        "model_loaded": True
-    }
+    return status
 
 
 @app.post(
     "/v1/transcribe",
     response_model=TranscriptionResponse
 )
-async def transcribe(file: UploadFile = File(...)):
+async def transcribe(
+    file: UploadFile = File(...),
+    language: str | None = Form(None),
+    prompt: str | None = Form(None)
+):
+    """
+    Optional form fields (backward compatible):
+      language — ISO-639-1 hint, e.g. "fr" (auto-detected when omitted)
+      prompt   — vocabulary hint for Whisper, e.g. "BRAVO-4, ALPHA-2, Gare de Lyon"
+    """
 
     temporary_path = None
+    language = (language or "").strip().lower()[:2] or None
+    prompt = (prompt or "").strip()[:500] or None
 
     try:
         content = await file.read(
@@ -93,7 +100,9 @@ async def transcribe(file: UploadFile = File(...)):
 
         result = await run_in_threadpool(
             speech_engine.transcribe,
-            temporary_path
+            temporary_path,
+            language,
+            prompt
         )
 
         return result

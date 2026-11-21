@@ -1,1 +1,700 @@
-{"openapi":"3.1.0","info":{"title":"GeoVox AI Gateway","version":"0.1.0"},"paths":{"/":{"get":{"summary":"Root","operationId":"root__get","responses":{"200":{"description":"Successful Response","content":{"application/json":{"schema":{}}}}}}},"/health":{"get":{"summary":"Health","operationId":"health_health_get","responses":{"200":{"description":"Successful Response","content":{"application/json":{"schema":{}}}}}}},"/v1/process-audio":{"post":{"summary":"Process Audio","operationId":"process_audio_v1_process_audio_post","requestBody":{"content":{"multipart/form-data":{"schema":{"$ref":"#/components/schemas/Body_process_audio_v1_process_audio_post"}}},"required":true},"responses":{"200":{"description":"Successful Response","content":{"application/json":{"schema":{"$ref":"#/components/schemas/PipelineResponse"}}}},"422":{"description":"Validation Error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/HTTPValidationError"}}}}}}}},"components":{"schemas":{"Body_process_audio_v1_process_audio_post":{"properties":{"file":{"type":"string","contentMediaType":"application/octet-stream","title":"File"}},"type":"object","required":["file"],"title":"Body_process_audio_v1_process_audio_post"},"HTTPValidationError":{"properties":{"detail":{"items":{"$ref":"#/components/schemas/ValidationError"},"type":"array","title":"Detail"}},"type":"object","title":"HTTPValidationError"},"PipelinePerformance":{"properties":{"speech_inference_s":{"type":"number","title":"Speech Inference S"},"semantic_inference_s":{"type":"number","title":"Semantic Inference S"},"speech_request_s":{"type":"number","title":"Speech Request S"},"semantic_request_s":{"type":"number","title":"Semantic Request S"},"total_latency_s":{"type":"number","title":"Total Latency S"}},"type":"object","required":["speech_inference_s","semantic_inference_s","speech_request_s","semantic_request_s","total_latency_s"],"title":"PipelinePerformance"},"PipelineResponse":{"properties":{"request_id":{"type":"string","title":"Request Id"},"transcription":{"$ref":"#/components/schemas/TranscriptionResponse"},"semantic":{"$ref":"#/components/schemas/SemanticResponse"},"performance":{"$ref":"#/components/schemas/PipelinePerformance"}},"type":"object","required":["request_id","transcription","semantic","performance"],"title":"PipelineResponse"},"SemanticResponse":{"properties":{"original_text":{"type":"string","title":"Original Text"},"result":{"$ref":"#/components/schemas/SemanticResult"},"model":{"type":"string","title":"Model"},"inference_time":{"type":"number","title":"Inference Time"},"output_tokens":{"type":"integer","title":"Output Tokens"},"tokens_per_second":{"type":"number","title":"Tokens Per Second"}},"type":"object","required":["original_text","result","model","inference_time","output_tokens","tokens_per_second"],"title":"SemanticResponse"},"SemanticResult":{"properties":{"category":{"type":"string","enum":["question","statement","request","feedback","unknown"],"title":"Category"},"summary":{"type":"string","title":"Summary"},"keywords":{"items":{"type":"string"},"type":"array","title":"Keywords"},"requires_clarification":{"type":"boolean","title":"Requires Clarification"}},"type":"object","required":["category","summary","keywords","requires_clarification"],"title":"SemanticResult"},"TranscriptionResponse":{"properties":{"text":{"type":"string","title":"Text"},"language":{"type":"string","title":"Language"},"language_probability":{"type":"number","title":"Language Probability"},"audio_duration":{"type":"number","title":"Audio Duration"},"inference_time":{"type":"number","title":"Inference Time"},"real_time_factor":{"type":"number","title":"Real Time Factor"},"model":{"type":"string","title":"Model"},"compute_type":{"type":"string","title":"Compute Type"},"segments":{"items":{"$ref":"#/components/schemas/TranscriptionSegment"},"type":"array","title":"Segments"}},"type":"object","required":["text","language","language_probability","audio_duration","inference_time","real_time_factor","model","compute_type","segments"],"title":"TranscriptionResponse"},"TranscriptionSegment":{"properties":{"start":{"type":"number","title":"Start"},"end":{"type":"number","title":"End"},"text":{"type":"string","title":"Text"}},"type":"object","required":["start","end","text"],"title":"TranscriptionSegment"},"ValidationError":{"properties":{"loc":{"items":{"anyOf":[{"type":"string"},{"type":"integer"}]},"type":"array","title":"Location"},"msg":{"type":"string","title":"Message"},"type":{"type":"string","title":"Error Type"},"input":{"title":"Input"},"ctx":{"type":"object","title":"Context"}},"type":"object","required":["loc","msg","type"],"title":"ValidationError"}}}}
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "GeoVox AI Gateway",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/": {
+      "get": {
+        "summary": "Root",
+        "operationId": "root__get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/process-audio": {
+      "post": {
+        "summary": "Process Audio",
+        "operationId": "process_audio_v1_process_audio_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_process_audio_v1_process_audio_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PipelineResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/status": {
+      "get": {
+        "summary": "Status",
+        "description": "Per-component health, so callers can use speech even if the LLM is down.",
+        "operationId": "status_v1_status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/transcribe": {
+      "post": {
+        "summary": "Transcribe",
+        "description": "Speech-to-text only (Whisper). Optional language hint and vocabulary prompt.",
+        "operationId": "transcribe_v1_transcribe_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_transcribe_v1_transcribe_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranscriptionResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/incident": {
+      "post": {
+        "summary": "Incident",
+        "description": "Incident / command extraction (Mistral via the semantic service).",
+        "operationId": "incident_v1_incident_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IncidentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncidentResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Body_process_audio_v1_process_audio_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_process_audio_v1_process_audio_post"
+      },
+      "Body_transcribe_v1_transcribe_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
+          },
+          "prompt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prompt"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_transcribe_v1_transcribe_post"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "IncidentPlace": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "named",
+              "generic"
+            ],
+            "title": "Kind"
+          },
+          "road": {
+            "type": "boolean",
+            "title": "Road"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text",
+          "kind",
+          "road"
+        ],
+        "title": "IncidentPlace"
+      },
+      "IncidentRequest": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Text"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 16
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
+          },
+          "callsigns": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 300,
+            "title": "Callsigns"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "IncidentRequest"
+      },
+      "IncidentResponse": {
+        "properties": {
+          "original_text": {
+            "type": "string",
+            "title": "Original Text"
+          },
+          "result": {
+            "$ref": "#/components/schemas/IncidentResult"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "inference_time": {
+            "type": "number",
+            "title": "Inference Time"
+          },
+          "output_tokens": {
+            "type": "integer",
+            "title": "Output Tokens"
+          },
+          "tokens_per_second": {
+            "type": "number",
+            "title": "Tokens Per Second"
+          }
+        },
+        "type": "object",
+        "required": [
+          "original_text",
+          "result",
+          "model",
+          "inference_time",
+          "output_tokens",
+          "tokens_per_second"
+        ],
+        "title": "IncidentResponse"
+      },
+      "IncidentResult": {
+        "properties": {
+          "intent": {
+            "type": "string",
+            "enum": [
+              "report",
+              "command",
+              "other"
+            ],
+            "title": "Intent"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "flooding",
+              "blockage",
+              "fire",
+              "medical",
+              "infrastructure",
+              "shelter",
+              "hazard",
+              "sighting",
+              "maritime",
+              "aviation",
+              "cyber",
+              "unknown"
+            ],
+            "title": "Category"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "low",
+              "moderate",
+              "high",
+              "critical"
+            ],
+            "title": "Severity"
+          },
+          "relation": {
+            "type": "string",
+            "enum": [
+              "between",
+              "toward",
+              "near",
+              "at",
+              "along",
+              "none"
+            ],
+            "title": "Relation"
+          },
+          "places": {
+            "items": {
+              "$ref": "#/components/schemas/IncidentPlace"
+            },
+            "type": "array",
+            "title": "Places"
+          },
+          "assignee_callsign": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignee Callsign"
+          },
+          "hedged": {
+            "type": "boolean",
+            "title": "Hedged"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "translation_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Translation En"
+          },
+          "requires_clarification": {
+            "type": "boolean",
+            "title": "Requires Clarification"
+          }
+        },
+        "type": "object",
+        "required": [
+          "intent",
+          "category",
+          "severity",
+          "relation",
+          "places",
+          "assignee_callsign",
+          "hedged",
+          "summary",
+          "translation_en",
+          "requires_clarification"
+        ],
+        "title": "IncidentResult"
+      },
+      "PipelinePerformance": {
+        "properties": {
+          "speech_inference_s": {
+            "type": "number",
+            "title": "Speech Inference S"
+          },
+          "semantic_inference_s": {
+            "type": "number",
+            "title": "Semantic Inference S"
+          },
+          "speech_request_s": {
+            "type": "number",
+            "title": "Speech Request S"
+          },
+          "semantic_request_s": {
+            "type": "number",
+            "title": "Semantic Request S"
+          },
+          "total_latency_s": {
+            "type": "number",
+            "title": "Total Latency S"
+          }
+        },
+        "type": "object",
+        "required": [
+          "speech_inference_s",
+          "semantic_inference_s",
+          "speech_request_s",
+          "semantic_request_s",
+          "total_latency_s"
+        ],
+        "title": "PipelinePerformance"
+      },
+      "PipelineResponse": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          },
+          "transcription": {
+            "$ref": "#/components/schemas/TranscriptionResponse"
+          },
+          "semantic": {
+            "$ref": "#/components/schemas/SemanticResponse"
+          },
+          "performance": {
+            "$ref": "#/components/schemas/PipelinePerformance"
+          }
+        },
+        "type": "object",
+        "required": [
+          "request_id",
+          "transcription",
+          "semantic",
+          "performance"
+        ],
+        "title": "PipelineResponse"
+      },
+      "SemanticResponse": {
+        "properties": {
+          "original_text": {
+            "type": "string",
+            "title": "Original Text"
+          },
+          "result": {
+            "$ref": "#/components/schemas/SemanticResult"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "inference_time": {
+            "type": "number",
+            "title": "Inference Time"
+          },
+          "output_tokens": {
+            "type": "integer",
+            "title": "Output Tokens"
+          },
+          "tokens_per_second": {
+            "type": "number",
+            "title": "Tokens Per Second"
+          }
+        },
+        "type": "object",
+        "required": [
+          "original_text",
+          "result",
+          "model",
+          "inference_time",
+          "output_tokens",
+          "tokens_per_second"
+        ],
+        "title": "SemanticResponse"
+      },
+      "SemanticResult": {
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "question",
+              "statement",
+              "request",
+              "feedback",
+              "unknown"
+            ],
+            "title": "Category"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "keywords": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Keywords"
+          },
+          "requires_clarification": {
+            "type": "boolean",
+            "title": "Requires Clarification"
+          }
+        },
+        "type": "object",
+        "required": [
+          "category",
+          "summary",
+          "keywords",
+          "requires_clarification"
+        ],
+        "title": "SemanticResult"
+      },
+      "TranscriptionResponse": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "language": {
+            "type": "string",
+            "title": "Language"
+          },
+          "language_probability": {
+            "type": "number",
+            "title": "Language Probability"
+          },
+          "audio_duration": {
+            "type": "number",
+            "title": "Audio Duration"
+          },
+          "inference_time": {
+            "type": "number",
+            "title": "Inference Time"
+          },
+          "real_time_factor": {
+            "type": "number",
+            "title": "Real Time Factor"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "compute_type": {
+            "type": "string",
+            "title": "Compute Type"
+          },
+          "segments": {
+            "items": {
+              "$ref": "#/components/schemas/TranscriptionSegment"
+            },
+            "type": "array",
+            "title": "Segments"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text",
+          "language",
+          "language_probability",
+          "audio_duration",
+          "inference_time",
+          "real_time_factor",
+          "model",
+          "compute_type",
+          "segments"
+        ],
+        "title": "TranscriptionResponse"
+      },
+      "TranscriptionSegment": {
+        "properties": {
+          "start": {
+            "type": "number",
+            "title": "Start"
+          },
+          "end": {
+            "type": "number",
+            "title": "End"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "start",
+          "end",
+          "text"
+        ],
+        "title": "TranscriptionSegment"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

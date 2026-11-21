@@ -1,0 +1,151 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-roboto), system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --font-mono: var(--font-roboto-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* The ops console is a light, map-first UI; keep it light regardless of OS theme. */
+html {
+  color-scheme: light;
+}
+
+body {
+  background: #e5e3df;
+  color: #202124;
+  font-family: var(--font-roboto), system-ui, sans-serif;
+}
+
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+}
+
+/* ---------- MapLibre tweaks ---------- */
+.maplibregl-map {
+  font-family: var(--font-roboto), system-ui, sans-serif;
+}
+.gv-marker {
+  cursor: pointer;
+}
+.maplibregl-ctrl-attrib.maplibregl-compact {
+  margin: 0 6px 6px 0;
+}
+
+/* ---------- Fresh-report pulse ---------- */
+@keyframes gv-pulse {
+  0% {
+    transform: translate(-50%, -50%) scale(0.6);
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.4);
+    opacity: 0;
+  }
+}
+.gv-pulse {
+  animation: gv-pulse 1.8s ease-out infinite;
+}
+
+/* ---------- Scrollbars ---------- */
+.gv-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #dadce0 transparent;
+}
+.gv-noscroll {
+  scrollbar-width: none;
+}
+.gv-noscroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* ---------- Toggle switch ---------- */
+.gv-switch {
+  appearance: none;
+  position: relative;
+  width: 34px;
+  height: 14px;
+  border-radius: 999px;
+  background: #bdc1c6;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background 150ms;
+}
+.gv-switch::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: -2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  transition: transform 150ms, background 150ms;
+}
+.gv-switch:checked {
+  background: #8ab4f8;
+}
+.gv-switch:checked::after {
+  transform: translateX(18px);
+  background: #1a73e8;
+}
+.gv-switch:focus-visible {
+  outline: 2px solid #1a73e8;
+  outline-offset: 4px;
+}
+
+/* ---------- Replay slider (transparent track; custom thumb) ---------- */
+.gv-range {
+  appearance: none;
+  background: transparent;
+  height: 20px;
+}
+.gv-range::-webkit-slider-runnable-track {
+  height: 20px;
+  background: transparent;
+}
+.gv-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: #1a73e8;
+  border: 3px solid #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+.gv-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #1a73e8;
+  border: 3px solid #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+.gv-range::-moz-range-track {
+  background: transparent;
+}
+.gv-range:focus-visible {
+  outline: none;
+}
+.gv-range:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid #1a73e8;
+  outline-offset: 2px;
+}
+
+/* Fade the end of horizontally scrolling chip rows */
+.gv-fade-right {
+  mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+}
+
+/* Searched-place pin (classic teardrop, GeoVox navy) */
+.gv-place-pin {
+  width: 26px;
+  height: 36px;
+  background: no-repeat center/contain
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 36'%3E%3Cpath d='M13 1C6.4 1 1 6.2 1 12.6 1 21.5 13 35 13 35s12-13.5 12-22.4C25 6.2 19.6 1 13 1z' fill='%230b3d91' stroke='%23fff' stroke-width='1.5'/%3E%3Ccircle cx='13' cy='12.5' r='4.5' fill='%23fff'/%3E%3C/svg%3E");
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
+}

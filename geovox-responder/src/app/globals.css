@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-roboto), system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+}
+
+html {
+  color-scheme: light;
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  background: #0b3d91;
+  color: #202124;
+  font-family: var(--font-roboto), system-ui, sans-serif;
+  overscroll-behavior: none;
+}
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+/* Keep map attribution clear of the talk controls (bottom ~110px) */
+.maplibregl-ctrl-bottom-right {
+  bottom: calc(env(safe-area-inset-bottom) + 112px) !important;
+}
+.maplibregl-ctrl-attrib.maplibregl-compact {
+  margin: 0 8px 0 0;
+}
+
+/* Right-hand rail: items float in one by one */
+@keyframes gv-rail-in {
+  from {
+    opacity: 0;
+    transform: translateX(12px) scale(0.75);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.gv-rail-in {
+  animation: gv-rail-in 180ms ease-out both;
+}
