@@ -18,7 +18,7 @@ backend/
   pyproject.toml         Python project (uv)
 ```
 
-The frontends (`../geovox-hub-server`, `../geovox-responder`) only talk to the hub over
+The frontends (`../geovox-operator`, `../geovox-responder`) only talk to the hub over
 HTTP and WebSocket. `../shared` holds the API contract they share with the hub.
 
 ## Run

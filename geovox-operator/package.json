@@ -1,5 +1,5 @@
 {
-  "name": "geovox-hub-server",
+  "name": "geovox-operator",
   "version": "0.1.0",
   "private": true,
   "scripts": {

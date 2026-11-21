@@ -17,6 +17,6 @@ tests/
 .pytest_cache/
 .vscode/
 # Web apps (separate Node deployments; never part of the Python service images)
-geovox-hub-server/
+geovox-operator/
 geovox-responder/
 **/node_modules

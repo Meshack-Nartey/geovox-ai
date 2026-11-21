@@ -8,12 +8,12 @@ on a shared operational map. EDTH Paris 2026, Lysk challenge.
 | Part | What it is | Stack | Default port |
 |---|---|---|---|
 | `backend/` | **Everything server-side.** The hub (`backend/hub`: auth, personnel registry, live tracking, missions, voice → incidents and routed tasks, messaging, data gateway, SQLite data), the AI services (speech, semantic, gateway) with Docker and OpenAPI specs, and the database schema. | Node + WebSocket + SQLite, Python + FastAPI, Docker, Ollama | 4100 (hub), 8000 (AI gateway) |
-| `geovox-hub-server/` | **Operator console.** Control-room frontend: reports, missions, team, comms, map layers. No server of its own; it talks to the hub. | Next.js 16, MapLibre | 3000 |
+| `geovox-operator/` | **Operator console.** Control-room frontend: reports, missions, team, comms, map layers. No server of its own; it talks to the hub. | Next.js 16, MapLibre | 3000 |
 | `geovox-responder/` | **Responder app.** Mobile web app for field personnel: talk button, routed tasks, mission briefing, messages, GPS sharing. | Next.js 16, MapLibre | 3001 |
 | `shared/` | **API contract.** Hub protocol, types and helpers shared by the backend and both frontends (`@geovox/shared/*`). | TypeScript | — |
 
 ```
- Operators ──► geovox-hub-server (:3000) ──┐
+ Operators ──► geovox-operator (:3000) ──┐
                                            ├── REST + WebSocket + /api ──► backend/hub (:4100)
  Responders ─► geovox-responder  (:3001) ──┘                                   │
                                                                                ├── SQLite (backend/data)
@@ -32,7 +32,7 @@ docker compose -f backend/compose.yaml up        # or: cd backend && uv sync && 
 
 # 2. hub + both frontends
 npm --prefix backend/hub install
-npm --prefix geovox-hub-server install
+npm --prefix geovox-operator install
 npm --prefix geovox-responder install
 node scripts/dev-web.mjs        # hub :4100, operator console :3000, responder :3001
 ```
@@ -54,7 +54,7 @@ All runtime data (database, API cache) is in `backend/data/`, and local model we
 ```bash
 npm --prefix backend/hub run certs          # self-signed cert for localhost + LAN IPs
 npm --prefix backend/hub run dev            # https://<ip>:4100
-npm --prefix geovox-hub-server run dev:https   # https://<ip>:3000
+npm --prefix geovox-operator run dev:https   # https://<ip>:3000
 npm --prefix geovox-responder run dev:https    # https://<ip>:3001
 ```
 
@@ -77,7 +77,7 @@ On each phone, accept the certificate warning for all three addresses.
 |---|---|---|
 | backend/hub | `npm install`, then `npm start` | Long-running Node host (WebSockets). Persist `backend/data/`. Set `GEOVOX_ALLOWED_ORIGINS` to the two frontend URLs, plus `GEOVOX_ADMIN_*` and `GEOVOX_AI_URL`. |
 | backend AI services | `docker compose -f backend/compose.yaml up` | GPU recommended for local Whisper; Groq and Hugging Face are optional cloud providers. |
-| geovox-hub-server | `NEXT_PUBLIC_HUB_URL=https://<hub> NEXT_PUBLIC_FIELD_URL=https://<responder> npm run build`, then `npm start` | Any HTTPS host. |
+| geovox-operator | `NEXT_PUBLIC_HUB_URL=https://<hub> NEXT_PUBLIC_FIELD_URL=https://<responder> npm run build`, then `npm start` | Any HTTPS host. |
 | geovox-responder | `NEXT_PUBLIC_HUB_URL=https://<hub> npm run build`, then `npm start` | Any HTTPS host. |
 
 `backend/hub/README.md` covers the hub protocol, REST endpoints, missions, map data sources and

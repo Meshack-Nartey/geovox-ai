@@ -4,7 +4,7 @@
  *   • WebSocket /hub/ws     (live node network: positions, tasks, chat, missions)
  *   • data gateway /api     (OSM search/boundaries, live layers: ADS-B, AIS, satellites, cables, fires)
  *
- * The operator console (geovox-hub-server) and the responder app (geovox-responder) are separate
+ * The operator console (geovox-operator) and the responder app (geovox-responder) are separate
  * frontends that talk to this server from their own origins — allow them with GEOVOX_ALLOWED_ORIGINS.
  *
  * HTTPS is enabled automatically when certificates/geovox-{key,cert}.pem exist

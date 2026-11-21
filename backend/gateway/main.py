@@ -229,7 +229,7 @@ async def process_audio(
 
 
 # ---------------------------------------------------------------------------
-# Component endpoints used by the GeoVox Hub (geovox-hub-server)
+# Component endpoints used by the GeoVox Hub (geovox-operator)
 # ---------------------------------------------------------------------------
 
 
