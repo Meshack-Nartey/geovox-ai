@@ -109,8 +109,16 @@ gateway.
   similar ("Gare de Leon" → Gare de Lyon, "Øpital Sainte-Louis" → Hôpital Saint-Louis).
 - Callsign matching accepts spoken-digit homophones inside a callsign ("Bravo for" → `BRAVO-4`,
   "Alpha too" → `ALPHA-2`), but never on their own, so "go to the bridge" isn't read as a callsign.
+- The spelling hint sent to Whisper is kept short (at most 6 callsigns and 10 nearby places, 220
+  characters): a long list of names makes Whisper copy their style and invent names on short clips.
+  Set `GEOVOX_WHISPER_PROMPT=0` on the hub to send no hint at all.
+- Places far from the map still work: the semantic service returns a corrected spelling for a
+  misheard name ("Gal-Lau-Flandre" → "Gare Lille-Flandres, Lille"), which is geocoded without the
+  40 km limit that applies to uncorrected names.
+- Segments Whisper invents for silence or noise (low confidence, repetition loops, stock
+  subtitle phrases) are dropped before the transcript is used (`services/speech/hallucination.py`).
 - Whisper auto-detects the language. Set `GEOVOX_WHISPER_FORCE_LANGUAGE=1` to force each
-  device's language setting instead.
+  device's language setting instead (recommended for short clips and accented speech).
 - Browser live captions are only a preview, and the fallback if Whisper is unreachable.
 
 **Language.** `POST /v1/incident` on the semantic service returns the incident category,
