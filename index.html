@@ -52,6 +52,29 @@
   .final .ctas { justify-content: center; }
   footer { padding: 36px 0 48px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 13.5px; color: rgba(255,255,255,.4); border-top: 1px solid var(--faint); }
 
+
+  .flow { margin-top: 64px; display: flex; align-items: stretch; justify-content: space-between; gap: 0; }
+  .node { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 8px 4px; }
+  .ic { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: rgba(76,141,255,.12); box-shadow: 0 0 0 1px rgba(76,141,255,.35), 0 0 30px -6px rgba(76,141,255,.6); }
+  .ic svg { width: 28px; height: 28px; stroke: #8dbaff; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .node.hot .ic { background: rgba(255,112,67,.14); box-shadow: 0 0 0 1px rgba(255,112,67,.45), 0 0 30px -6px rgba(255,112,67,.6); }
+  .node.hot .ic svg { stroke: #ffab91; }
+  .node h4 { margin-top: 14px; font-size: 15.5px; font-weight: 600; }
+  .node p { margin-top: 6px; font-size: 13px; line-height: 1.45; color: var(--muted); max-width: 150px; }
+  .arrow { flex: 0 0 48px; display: flex; align-items: flex-start; padding-top: 38px; justify-content: center; }
+  .arrow svg { width: 48px; height: 12px; overflow: visible; }
+  .arrow line { stroke: #4c8dff; stroke-width: 2; stroke-dasharray: 4 4; animation: flow 1s linear infinite; }
+  .arrow path { fill: #4c8dff; }
+  @keyframes flow { to { stroke-dashoffset: -8; } }
+  .loop { margin: 18px auto 0; width: calc(100% - 150px); height: 46px; position: relative; }
+  .loop svg { width: 100%; height: 100%; overflow: visible; }
+  .loop .lbl { position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); background: var(--bg); padding: 0 12px; font-family: "Geist Mono", monospace; font-size: 12px; color: #ffab91; white-space: nowrap; }
+  @media (max-width: 760px) {
+    .flow { flex-direction: column; align-items: center; }
+    .arrow { flex-basis: 40px; padding-top: 0; align-items: center; }
+    .arrow svg { transform: rotate(90deg); }
+    .loop { display: none; }
+  }
   @media (max-width: 760px) {
     nav .links { display: none; }
     .steps { grid-template-columns: 1fr; gap: 36px; }
@@ -83,6 +106,8 @@
       <div><div class="n">02</div><h3>Understand</h3><p>Speech is transcribed, the incident is classified, and places are matched to OpenStreetMap with a confidence score.</p></div>
       <div><div class="n">03</div><h3>Act</h3><p>The operator verifies it on the map and dispatches the nearest unit, routed from its live position.</p></div>
     </div>
+    <div class="flow"><div class="node hot"><div class="ic"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8"/></svg></div><h4>Responder speaks</h4><p>Holds to talk: “Smoke at Gare de Lyon, two injured.”</p></div><div class="arrow"><svg viewBox="0 0 48 12"><line x1="2" y1="6" x2="38" y2="6"/><path d="M38 1 L47 6 L38 11 Z"/></svg></div><div class="node"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 11v2"/></svg></div><h4>Transcribe</h4><p>Speech becomes text in any language, in seconds.</p></div><div class="arrow"><svg viewBox="0 0 48 12"><line x1="2" y1="6" x2="38" y2="6"/><path d="M38 1 L47 6 L38 11 Z"/></svg></div><div class="node"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2 8 12.7 4 8.8 9.5 8z"/></svg></div><h4>Understand</h4><p>AI tags the incident type, urgency and places named.</p></div><div class="arrow"><svg viewBox="0 0 48 12"><line x1="2" y1="6" x2="38" y2="6"/><path d="M38 1 L47 6 L38 11 Z"/></svg></div><div class="node"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></div><h4>Locate</h4><p>Places are matched to the map with a confidence circle.</p></div><div class="arrow"><svg viewBox="0 0 48 12"><line x1="2" y1="6" x2="38" y2="6"/><path d="M38 1 L47 6 L38 11 Z"/></svg></div><div class="node"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M7 12l3-3 2 2 4-4"/></svg></div><h4>Operator verifies</h4><p>Sees it live, confirms or corrects in one click.</p></div><div class="arrow"><svg viewBox="0 0 48 12"><line x1="2" y1="6" x2="38" y2="6"/><path d="M38 1 L47 6 L38 11 Z"/></svg></div><div class="node hot"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 11l18-8-8 18-2-8z"/></svg></div><h4>Dispatch</h4><p>Nearest unit is routed from its live position.</p></div></div>
+    <div class="loop"><svg viewBox="0 0 100 46" preserveAspectRatio="none"><path d="M99 0 V30 H1 V6" fill="none" stroke="#ff7043" stroke-width="2" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/></svg><svg viewBox="0 0 12 10" style="position:absolute;left:-6px;top:-6px;width:12px;height:10px"><path d="M0 10 L6 0 L12 10 Z" fill="#ff7043"/></svg><span class="lbl">unit arrives · reports back · loop repeats</span></div>
   </section>
 
   <section id="who">
