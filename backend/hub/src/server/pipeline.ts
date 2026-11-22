@@ -126,16 +126,26 @@ const nameMatches = (p: NominatimPlace, q: string) => {
 const STREET_WORDS = /^(rue|quai|avenue|av\.?|boulevard|bd|voie|route|chemin|allée|allee|impasse|street|st\.?|road|rd\.?|lane|highway|straße|strasse|weg)\b/i;
 
 /** Rank Nominatim hits: name match first, streets for street-like names, never admin boundaries if avoidable. */
-function rankPlaces(res: NominatimPlace[], c: PlaceCandidate): NominatimPlace[] {
+/** OSM files cities, towns and countries as boundaries: keep those when the speaker named them. */
+const SETTLEMENT = /^(city|town|village|municipality|country)$/;
+const namedSettlement = (p: NominatimPlace, query: string) => p.category === "boundary" && SETTLEMENT.test(p.addresstype ?? "") && nameMatches(p, query);
+
+export function rankPlaces(res: NominatimPlace[], c: PlaceCandidate): NominatimPlace[] {
   const street = STREET_WORDS.test(c.query);
-  // Admin areas ("Hauts-de-Seine", "Quartier du Jardin des Plantes") are almost never what a responder means.
+  // Admin areas ("Hauts-de-Seine", "Quartier du Jardin des Plantes") are almost never what a responder means,
+  // but a named city or country ("route to Paris", "take me to Belgium") is.
   const wantsArea = /\b(arrondissement|district|commune|department|departement|quartier|county|region)\b/i.test(c.query);
-  if (!wantsArea) res = res.filter((p) => p.category !== "boundary" && !(p.category === "place" && /^(quarter|suburb|county|state|region|city_block)$/.test(p.type)));
+  if (!wantsArea)
+    res = res.filter(
+      (p) =>
+        namedSettlement(p, c.query) ||
+        (p.category !== "boundary" && !(p.category === "place" && /^(quarter|suburb|county|state|region|city_block)$/.test(p.type))),
+    );
   const score = (p: NominatimPlace) =>
     (nameMatches(p, c.query) ? 4 : 0) +
     (street && p.category === "highway" ? 3 : 0) +
     (!street && p.category === "highway" ? -1 : 0) +
-    (p.category === "boundary" ? -3 : 0) +
+    (p.category === "boundary" && !namedSettlement(p, c.query) ? -3 : 0) +
     (p.category === "waterway" || p.category === "natural" ? 1 : 0) +
     (p.importance ?? 0);
   return [...res].sort((a, b) => score(b) - score(a));
