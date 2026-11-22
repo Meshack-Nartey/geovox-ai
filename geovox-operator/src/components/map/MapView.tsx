@@ -44,7 +44,9 @@ function addOverlays(map: MLMap) {
     source: "gv-halos",
     paint: {
       "fill-color": ["get", "color"],
-      "fill-opacity": ["case", ["get", "selected"], 0.2, ["get", "review"], 0.12, 0.08],
+      // Only the selected report is filled: translucent fills of many co-located reports add up to an
+      // opaque disc. The rest keep a dashed outline, which doesn't darken when circles overlap.
+      "fill-opacity": ["case", ["get", "selected"], 0.18, 0],
     },
   });
   map.addLayer({
@@ -54,7 +56,7 @@ function addOverlays(map: MLMap) {
     paint: {
       "line-color": ["get", "color"],
       "line-width": ["case", ["get", "selected"], 2, 1.2],
-      "line-opacity": 0.7,
+      "line-opacity": ["case", ["get", "selected"], 0.8, 0.45],
       "line-dasharray": [2, 2],
     },
   });
@@ -88,7 +90,9 @@ function featureData(events: GeoEvent[], selectedId: string | null, overlays: { 
       selected: e.id === selectedId,
       review: e.status === "needs_review",
     };
-    if (overlays.uncertainty) {
+    // An unresolved location is a placeholder, not a zone: draw it only while the operator inspects it.
+    const unresolved = e.location.resolution === "approximate";
+    if (overlays.uncertainty && (!unresolved || props.selected)) {
       halos.push({ type: "Feature", properties: props, geometry: circlePolygon(e.location.point, e.location.radius_m) });
     }
     if (overlays.paths && e.location.geometry) {

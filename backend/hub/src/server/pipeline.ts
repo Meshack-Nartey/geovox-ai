@@ -219,11 +219,25 @@ function snapToHints(places: PlaceCandidate[], hints?: string[]): PlaceCandidate
   });
 }
 
+/** "Gare de Tourcoing" / "Hôpital de Lille" / "station of Lyon" → the place name after the facility word. */
+export function townOf(query: string): string | null {
+  const m = query.trim().match(/^.+?\s+(?:de la|de l'|du|des|de|d'|of the|of)\s*(.+)$/i);
+  const rest = m?.[1]?.trim();
+  return rest && rest.length >= 3 && rest.toLowerCase() !== query.trim().toLowerCase() ? rest : null;
+}
+
 export async function resolvePlaces(places: PlaceCandidate[], view: AnalyzeInput["view"], lang: string, hints?: string[]): Promise<Resolved[]> {
   places = snapToHints(places, hints);
   const resolved: Resolved[] = [];
   for (const c of places.filter((p) => p.kind === "named").slice(0, 4)) {
-    const r = await resolveNamed(c, view, lang).catch(() => null);
+    let r = await resolveNamed(c, view, lang).catch(() => null);
+    // "Gare de Tourcoing" misheard or unknown to OSM: fall back to the town it names (coarse, lower
+    // confidence) rather than dropping the report onto the speaker's own map area.
+    const town = r ? null : townOf(c.query);
+    if (town) {
+      const t = await resolveNamed({ ...c, query: town }, view, lang).catch(() => null);
+      if (t) r = { ...t, conf: t.conf * 0.7 };
+    }
     if (r) resolved.push(r);
   }
   for (const c of places.filter((p) => p.kind === "generic").slice(0, 3)) {
