@@ -32,7 +32,8 @@ function setup(map: MLMap) {
     layout: { "line-join": "round" },
     paint: { "line-color": ["get", "color"], "line-width": 2.5, "line-dasharray": [3, 1.5] },
   });
-  map.addLayer({ id: "incidents-halo", type: "fill", source: "incidents", filter: ["==", ["geometry-type"], "Polygon"], paint: { "fill-color": ["get", "color"], "fill-opacity": 0.1 } });
+  // Outline only: translucent fills of many reports at one spot add up to an opaque disc.
+  map.addLayer({ id: "incidents-halo", type: "line", source: "incidents", filter: ["==", ["geometry-type"], "Polygon"], paint: { "line-color": ["get", "color"], "line-width": 1.2, "line-opacity": 0.45, "line-dasharray": [2, 2] } });
   map.addLayer({
     id: "incidents",
     type: "circle",
@@ -127,7 +128,9 @@ export function FieldMap({ onIncident, onLongPress }: { onIncident: (e: GeoEvent
     for (const e of state.events) {
       if (e.status === "rejected") continue;
       const color = CAT_COLOR[e.category] ?? "#5f6368";
-      inc.push({ type: "Feature", geometry: circlePolygon(e.location.point, e.location.radius_m, 32), properties: { color } });
+      // an unresolved location is a placeholder, not a real uncertainty zone
+      if (e.location.resolution !== "approximate")
+        inc.push({ type: "Feature", geometry: circlePolygon(e.location.point, e.location.radius_m, 32), properties: { color } });
       inc.push({ type: "Feature", geometry: { type: "Point", coordinates: e.location.point }, properties: { color, id: e.id } });
     }
     const mine: GeoJSON.Feature[] = me?.position ? [{ type: "Feature", geometry: { type: "Point", coordinates: me.position.point }, properties: {} }] : [];
